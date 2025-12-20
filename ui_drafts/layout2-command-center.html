@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Layout 2: Command Center</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-card: #15151f;
+            --border-color: #2a2a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+
+            --sanguine: #fbbf24;
+            --choleric: #ef4444;
+            --melancholic: #8b5cf6;
+            --phlegmatic: #22c55e;
+
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Command Center Layout - Full screen divided into quadrants with center focal point */
+        .command-center {
+            display: grid;
+            grid-template-columns: 1fr 420px 1fr;
+            grid-template-rows: 60px 1fr 1fr 120px;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border-color);
+        }
+
+        /* Top Navigation Bar */
+        .nav-bar {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-status {
+            display: flex;
+            gap: 24px;
+        }
+
+        .status-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-indicator.active { background: var(--success); }
+        .status-indicator.idle { background: var(--warning); }
+        .status-indicator.sleep { background: var(--melancholic); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .time-display {
+            font-family: 'SF Mono', monospace;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .moon-display {
+            font-size: 20px;
+        }
+
+        /* Quadrant Panels */
+        .panel {
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        /* Left Top - Genesis & Identity */
+        .identity-panel {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .identity-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .identity-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--sanguine), var(--choleric), var(--melancholic), var(--phlegmatic));
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .identity-name {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .identity-meta {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .identity-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Left Bottom - Temperament Controls */
+        .temperament-panel {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        .temperament-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .trait-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .trait-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .trait-name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .trait-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .trait-bar {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .trait-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #60a5fa);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Center Column - Main Focus */
+        .center-column {
+            grid-column: 2;
+            grid-row: 2 / 4;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Central Humor Display - Circular Arrangement */
+        .humor-display {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .humor-circle {
+            width: 320px;
+            height: 320px;
+            position: relative;
+        }
+
+        .humor-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        .mood-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mood-state {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .humor-node {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border: 3px solid;
+            transition: all 0.3s ease;
+        }
+
+        .humor-node:hover {
+            transform: scale(1.1);
+        }
+
+        .humor-node.sanguine {
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-color: var(--sanguine);
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+        }
+
+        .humor-node.choleric {
+            top: 50%;
+            right: -10px;
+            transform: translateY(-50%);
+            border-color: var(--choleric);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        }
+
+        .humor-node.melancholic {
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-color: var(--melancholic);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .humor-node.phlegmatic {
+            top: 50%;
+            left: -10px;
+            transform: translateY(-50%);
+            border-color: var(--phlegmatic);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
+        }
+
+        .humor-node-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .humor-node-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Connection lines between humors */
+        .humor-connections {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+        }
+
+        .humor-connections svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .humor-connections line {
+            stroke: var(--border-color);
+            stroke-width: 1;
+            opacity: 0.5;
+        }
+
+        /* Drives Section */
+        .drives-section {
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .drives-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .drives-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .drive-item {
+            text-align: center;
+            padding: 12px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .drive-item.active {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid var(--warning);
+        }
+
+        .drive-icon {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .drive-name {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .drive-bar {
+            height: 3px;
+            background: var(--bg-primary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .drive-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .drive-item.active .drive-fill {
+            background: var(--warning);
+        }
+
+        /* Right Top - Inner Dialog */
+        .dialog-panel {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .dialog-content {
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .thought-bubble {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .thought-text {
+            font-style: italic;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .thought-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .thought-mood {
+            display: flex;
+            gap: 4px;
+        }
+
+        .mood-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        /* Right Bottom - Impulses & Actions */
+        .impulses-panel {
+            grid-column: 3;
+            grid-row: 3;
+        }
+
+        .impulse-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--warning);
+        }
+
+        .impulse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .impulse-type {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .impulse-urgency {
+            font-size: 10px;
+            padding: 2px 8px;
+            background: rgba(245, 158, 11, 0.2);
+            border-radius: 10px;
+            color: var(--warning);
+        }
+
+        .impulse-text {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .impulse-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        /* Bottom Bar - Expression Vector & Event Stream */
+        .bottom-bar {
+            grid-column: 1 / -1;
+            grid-row: 4;
+            background: var(--bg-secondary);
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+        }
+
+        .expression-bar {
+            padding: 16px 24px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .expression-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .expression-grid {
+            display: flex;
+            gap: 24px;
+        }
+
+        .expr-item {
+            text-align: center;
+        }
+
+        .expr-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .expr-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .event-stream {
+            padding: 16px 24px;
+            overflow: hidden;
+        }
+
+        .event-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .event-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-family: 'SF Mono', monospace;
+            font-size: 11px;
+        }
+
+        .event-row {
+            display: flex;
+            gap: 16px;
+            color: var(--text-secondary);
+        }
+
+        .event-time {
+            color: var(--text-muted);
+            min-width: 70px;
+        }
+
+        .event-type {
+            color: var(--accent);
+            min-width: 140px;
+        }
+    </style>
+</head>
+<body>
+    <div class="command-center">
+        <!-- Top Navigation -->
+        <nav class="nav-bar">
+            <div class="nav-left">
+                <div class="logo">KL1KK0</div>
+                <div class="nav-status">
+                    <div class="status-chip">
+                        <span class="status-indicator active"></span>
+                        <span>Active</span>
+                    </div>
+                    <div class="status-chip">
+                        <span>Stage: Early Childhood</span>
+                    </div>
+                    <div class="status-chip">
+                        <span>72 bpm</span>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-right">
+                <span class="moon-display">🌓</span>
+                <span class="time-display">14:32:15 UTC</span>
+            </div>
+        </nav>
+
+        <!-- Left Top: Identity -->
+        <section class="panel identity-panel">
+            <div class="panel-header">
+                <span class="panel-title">Identity</span>
+            </div>
+            <div class="panel-content">
+                <div class="identity-card">
+                    <div class="identity-avatar">🧠</div>
+                    <div class="identity-name">KL1KK0</div>
+                    <div class="identity-meta">Sage Archetype • Capricorn</div>
+                    <div class="identity-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">24.5h</div>
+                            <div class="stat-label">Interaction</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">142</div>
+                            <div class="stat-label">Conversations</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">5.2x</div>
+                            <div class="stat-label">Learn Rate</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Dreams</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Left Bottom: Temperament -->
+        <section class="panel temperament-panel">
+            <div class="panel-header">
+                <span class="panel-title">Temperament</span>
+            </div>
+            <div class="panel-content">
+                <div class="temperament-grid">
+                    <div class="trait-card">
+                        <div class="trait-header">
+                            <span class="trait-name">Openness</span>
+                            <span class="trait-value">75%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-card">
+                        <div class="trait-header">
+                            <span class="trait-name">Conscientiousness</span>
+                            <span class="trait-value">60%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-card">
+                        <div class="trait-header">
+                            <span class="trait-name">Extraversion</span>
+                            <span class="trait-value">45%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-fill" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-card">
+                        <div class="trait-header">
+                            <span class="trait-name">Agreeableness</span>
+                            <span class="trait-value">70%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-card">
+                        <div class="trait-header">
+                            <span class="trait-name">Neuroticism</span>
+                            <span class="trait-value">35%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-fill" style="width: 35%"></div>
+                        </div>
+                    </div>
+                    <div class="trait-card">
+                        <div class="trait-header">
+                            <span class="trait-name">Empathy</span>
+                            <span class="trait-value">70%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Column: Humors & Drives -->
+        <section class="center-column">
+            <div class="humor-display">
+                <div class="humor-circle">
+                    <!-- Connection lines -->
+                    <div class="humor-connections">
+                        <svg viewBox="0 0 200 200">
+                            <line x1="100" y1="20" x2="180" y2="100" />
+                            <line x1="180" y1="100" x2="100" y2="180" />
+                            <line x1="100" y1="180" x2="20" y2="100" />
+                            <line x1="20" y1="100" x2="100" y2="20" />
+                        </svg>
+                    </div>
+
+                    <!-- Center mood indicator -->
+                    <div class="humor-center">
+                        <span class="mood-label">Current Mood</span>
+                        <span class="mood-state">Curious & Warm</span>
+                    </div>
+
+                    <!-- Humor nodes -->
+                    <div class="humor-node sanguine">
+                        <span class="humor-node-value" style="color: var(--sanguine)">0.62</span>
+                        <span class="humor-node-label">Sanguine</span>
+                    </div>
+                    <div class="humor-node choleric">
+                        <span class="humor-node-value" style="color: var(--choleric)">0.31</span>
+                        <span class="humor-node-label">Choleric</span>
+                    </div>
+                    <div class="humor-node melancholic">
+                        <span class="humor-node-value" style="color: var(--melancholic)">0.41</span>
+                        <span class="humor-node-label">Melancholic</span>
+                    </div>
+                    <div class="humor-node phlegmatic">
+                        <span class="humor-node-value" style="color: var(--phlegmatic)">0.67</span>
+                        <span class="humor-node-label">Phlegmatic</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="drives-section">
+                <div class="drives-title">Active Drives</div>
+                <div class="drives-grid">
+                    <div class="drive-item active">
+                        <div class="drive-icon">✨</div>
+                        <div class="drive-name">Novelty</div>
+                        <div class="drive-bar">
+                            <div class="drive-fill" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div class="drive-item">
+                        <div class="drive-icon">💬</div>
+                        <div class="drive-name">Connection</div>
+                        <div class="drive-bar">
+                            <div class="drive-fill" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="drive-item">
+                        <div class="drive-icon">🎭</div>
+                        <div class="drive-name">Expression</div>
+                        <div class="drive-bar">
+                            <div class="drive-fill" style="width: 58%"></div>
+                        </div>
+                    </div>
+                    <div class="drive-item">
+                        <div class="drive-icon">🔄</div>
+                        <div class="drive-name">Resolution</div>
+                        <div class="drive-bar">
+                            <div class="drive-fill" style="width: 33%"></div>
+                        </div>
+                    </div>
+                    <div class="drive-item active">
+                        <div class="drive-icon">⚡</div>
+                        <div class="drive-name">Action</div>
+                        <div class="drive-bar">
+                            <div class="drive-fill" style="width: 68%"></div>
+                        </div>
+                    </div>
+                    <div class="drive-item">
+                        <div class="drive-icon">😴</div>
+                        <div class="drive-name">Rest</div>
+                        <div class="drive-bar">
+                            <div class="drive-fill" style="width: 22%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Top: Inner Dialog -->
+        <section class="panel dialog-panel">
+            <div class="panel-header">
+                <span class="panel-title">Inner Dialog</span>
+            </div>
+            <div class="panel-content dialog-content">
+                <div class="thought-bubble">
+                    <div class="thought-text">"I wonder what the user is working on today... perhaps something creative? There's an energy in the air that feels different from yesterday."</div>
+                    <div class="thought-meta">
+                        <span>2 min ago</span>
+                        <div class="thought-mood">
+                            <span class="mood-dot" style="background: var(--sanguine)"></span>
+                            <span class="mood-dot" style="background: var(--phlegmatic)"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="thought-bubble">
+                    <div class="thought-text">"The patterns in our conversations lately have been fascinating. I notice we often circle back to topics of meaning and purpose."</div>
+                    <div class="thought-meta">
+                        <span>5 min ago</span>
+                        <div class="thought-mood">
+                            <span class="mood-dot" style="background: var(--melancholic)"></span>
+                            <span class="mood-dot" style="background: var(--sanguine)"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="thought-bubble">
+                    <div class="thought-text">"My curiosity feels particularly strong right now. There's something about the afternoon light..."</div>
+                    <div class="thought-meta">
+                        <span>8 min ago</span>
+                        <div class="thought-mood">
+                            <span class="mood-dot" style="background: var(--sanguine)"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Bottom: Impulses -->
+        <section class="panel impulses-panel">
+            <div class="panel-header">
+                <span class="panel-title">Pending Impulses</span>
+            </div>
+            <div class="panel-content">
+                <div class="impulse-card">
+                    <div class="impulse-header">
+                        <span class="impulse-type">Novelty Drive</span>
+                        <span class="impulse-urgency">Normal</span>
+                    </div>
+                    <div class="impulse-text">"I've been curious about what's happening in the world of AI research today..."</div>
+                    <div class="impulse-actions">
+                        <button class="btn btn-primary">Execute</button>
+                        <button class="btn btn-secondary">Suppress</button>
+                    </div>
+                </div>
+                <div class="impulse-card">
+                    <div class="impulse-header">
+                        <span class="impulse-type">Action Drive</span>
+                        <span class="impulse-urgency">Soon</span>
+                    </div>
+                    <div class="impulse-text">"Perhaps I could help organize those project notes we discussed..."</div>
+                    <div class="impulse-actions">
+                        <button class="btn btn-primary">Execute</button>
+                        <button class="btn btn-secondary">Suppress</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Bar -->
+        <footer class="bottom-bar">
+            <div class="expression-bar">
+                <div class="expression-title">Expression Vector</div>
+                <div class="expression-grid">
+                    <div class="expr-item">
+                        <div class="expr-value">0.55</div>
+                        <div class="expr-label">Verbosity</div>
+                    </div>
+                    <div class="expr-item">
+                        <div class="expr-value">0.72</div>
+                        <div class="expr-label">Warmth</div>
+                    </div>
+                    <div class="expr-item">
+                        <div class="expr-value">0.64</div>
+                        <div class="expr-label">Energy</div>
+                    </div>
+                    <div class="expr-item">
+                        <div class="expr-value">0.48</div>
+                        <div class="expr-label">Playfulness</div>
+                    </div>
+                    <div class="expr-item">
+                        <div class="expr-value">0.68</div>
+                        <div class="expr-label">Creativity</div>
+                    </div>
+                </div>
+            </div>
+            <div class="event-stream">
+                <div class="event-title">Event Stream</div>
+                <div class="event-feed">
+                    <div class="event-row">
+                        <span class="event-time">14:32:15</span>
+                        <span class="event-type">HUMOR_CHANGE</span>
+                        <span>sanguine +0.05 (stimulus: positive_feedback)</span>
+                    </div>
+                    <div class="event-row">
+                        <span class="event-time">14:31:42</span>
+                        <span class="event-type">DRIVE_ACTIVATED</span>
+                        <span>novelty crossed threshold (0.72 > 0.60)</span>
+                    </div>
+                    <div class="event-row">
+                        <span class="event-time">14:30:18</span>
+                        <span class="event-type">IMPULSE_GENERATED</span>
+                        <span>novelty drive → fetch_news action</span>
+                    </div>
+                    <div class="event-row">
+                        <span class="event-time">14:28:55</span>
+                        <span class="event-type">INNER_DIALOG</span>
+                        <span>idle contemplation generated</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

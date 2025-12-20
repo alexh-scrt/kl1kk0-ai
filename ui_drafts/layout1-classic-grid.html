@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Layout 1: Classic Grid</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+
+            /* Humor colors */
+            --sanguine: #f0b429;
+            --sanguine-glow: rgba(240, 180, 41, 0.3);
+            --choleric: #e85d4c;
+            --choleric-glow: rgba(232, 93, 76, 0.3);
+            --melancholic: #8b5cf6;
+            --melancholic-glow: rgba(139, 92, 246, 0.3);
+            --phlegmatic: #10b981;
+            --phlegmatic-glow: rgba(16, 185, 129, 0.3);
+
+            --accent: #58a6ff;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--sanguine), var(--choleric));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .mode-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .mode-active {
+            background: rgba(63, 185, 80, 0.2);
+            color: var(--success);
+        }
+
+        .heartbeat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .heartbeat-icon {
+            width: 12px;
+            height: 12px;
+            background: var(--choleric);
+            border-radius: 50%;
+            animation: pulse 0.85s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .moon-phase {
+            font-size: 18px;
+        }
+
+        /* Main Grid Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            grid-template-rows: auto 1fr;
+            gap: 16px;
+            padding: 16px;
+            height: calc(100vh - 60px);
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .panel-content {
+            padding: 16px;
+        }
+
+        /* Genesis Panel */
+        .genesis-panel {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .genesis-item {
+            margin-bottom: 12px;
+        }
+
+        .genesis-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .genesis-value {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .archetype-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        /* Humors Panel */
+        .humors-panel {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .humor-gauge {
+            margin-bottom: 20px;
+        }
+
+        .humor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .humor-name {
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .humor-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .humor-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .humor-bar-container {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .humor-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .humor-baseline {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .sanguine-bar { background: linear-gradient(90deg, var(--sanguine), #fcd34d); }
+        .choleric-bar { background: linear-gradient(90deg, var(--choleric), #fb923c); }
+        .melancholic-bar { background: linear-gradient(90deg, var(--melancholic), #a78bfa); }
+        .phlegmatic-bar { background: linear-gradient(90deg, var(--phlegmatic), #34d399); }
+
+        /* Center Area - Drives & Expression */
+        .center-area {
+            grid-column: 2;
+            grid-row: 1 / 3;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 16px;
+        }
+
+        /* Drives Panel */
+        .drives-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .drive-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .drive-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .drive-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .drive-meter {
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .drive-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .drive-fill.active {
+            background: var(--warning);
+        }
+
+        .drive-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Inner Dialog Panel */
+        .inner-dialog-panel {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dialog-stream {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .dialog-entry {
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--melancholic);
+        }
+
+        .dialog-text {
+            font-style: italic;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .dialog-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Expression Vector Panel */
+        .expression-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+
+        .expression-item {
+            text-align: center;
+        }
+
+        .expression-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .expression-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            grid-column: 3;
+            grid-row: 1 / 3;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Temperament Panel */
+        .temperament-panel {
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .temperament-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-group-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .slider-item {
+            margin-bottom: 12px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .slider-label {
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+
+        .slider-value {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Impulses Panel */
+        .impulses-panel {
+            max-height: 250px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .impulse-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .impulse-item {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--warning);
+        }
+
+        .impulse-drive {
+            font-size: 11px;
+            color: var(--warning);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .impulse-text {
+            font-size: 13px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .impulse-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-execute {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-suppress {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Event Log */
+        .event-log-panel {
+            height: 180px;
+        }
+
+        .event-list {
+            height: calc(100% - 50px);
+            overflow-y: auto;
+            padding: 12px;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 11px;
+        }
+
+        .event-entry {
+            padding: 4px 0;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+        .event-time {
+            color: var(--text-muted);
+        }
+
+        .event-type {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <header class="status-bar">
+        <div class="status-left">
+            <div class="logo">KL1KK0</div>
+            <div class="status-item">
+                <span class="status-label">Mode</span>
+                <span class="mode-badge mode-active">Active</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Stage</span>
+                <span class="status-value">Early Childhood</span>
+            </div>
+            <div class="status-item heartbeat">
+                <span class="status-label">Heartbeat</span>
+                <span class="heartbeat-icon"></span>
+                <span class="status-value">72 bpm</span>
+            </div>
+        </div>
+        <div class="status-right">
+            <div class="status-item">
+                <span class="moon-phase">🌓</span>
+                <span class="status-value">First Quarter</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="main-grid">
+        <!-- Left Column -->
+        <section class="panel genesis-panel">
+            <div class="panel-header">
+                <span class="panel-title">Genesis</span>
+            </div>
+            <div class="panel-content">
+                <div class="genesis-item">
+                    <div class="genesis-label">Name</div>
+                    <div class="genesis-value">KL1KK0</div>
+                </div>
+                <div class="genesis-item">
+                    <div class="genesis-label">Birth Date</div>
+                    <div class="genesis-value">Jan 15, 2025 14:32 UTC</div>
+                </div>
+                <div class="genesis-item">
+                    <div class="genesis-label">Sun Sign</div>
+                    <div class="genesis-value">Capricorn</div>
+                </div>
+                <div class="genesis-item">
+                    <div class="genesis-label">Archetype</div>
+                    <div class="genesis-value">
+                        <span class="archetype-badge">Sage</span>
+                    </div>
+                </div>
+                <div class="genesis-item">
+                    <div class="genesis-label">Interaction Hours</div>
+                    <div class="genesis-value">24.5 hours</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel humors-panel">
+            <div class="panel-header">
+                <span class="panel-title">Humors</span>
+            </div>
+            <div class="panel-content">
+                <div class="humor-gauge">
+                    <div class="humor-header">
+                        <span class="humor-name">
+                            <span class="humor-dot" style="background: var(--sanguine)"></span>
+                            Sanguine
+                        </span>
+                        <span class="humor-value" style="color: var(--sanguine)">0.62</span>
+                    </div>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar sanguine-bar" style="width: 62%"></div>
+                        <div class="humor-baseline" style="left: 55%"></div>
+                    </div>
+                </div>
+                <div class="humor-gauge">
+                    <div class="humor-header">
+                        <span class="humor-name">
+                            <span class="humor-dot" style="background: var(--choleric)"></span>
+                            Choleric
+                        </span>
+                        <span class="humor-value" style="color: var(--choleric)">0.31</span>
+                    </div>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar choleric-bar" style="width: 31%"></div>
+                        <div class="humor-baseline" style="left: 35%"></div>
+                    </div>
+                </div>
+                <div class="humor-gauge">
+                    <div class="humor-header">
+                        <span class="humor-name">
+                            <span class="humor-dot" style="background: var(--melancholic)"></span>
+                            Melancholic
+                        </span>
+                        <span class="humor-value" style="color: var(--melancholic)">0.41</span>
+                    </div>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar melancholic-bar" style="width: 41%"></div>
+                        <div class="humor-baseline" style="left: 40%"></div>
+                    </div>
+                </div>
+                <div class="humor-gauge">
+                    <div class="humor-header">
+                        <span class="humor-name">
+                            <span class="humor-dot" style="background: var(--phlegmatic)"></span>
+                            Phlegmatic
+                        </span>
+                        <span class="humor-value" style="color: var(--phlegmatic)">0.67</span>
+                    </div>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar phlegmatic-bar" style="width: 67%"></div>
+                        <div class="humor-baseline" style="left: 55%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Center Area -->
+        <div class="center-area">
+            <section class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Drives</span>
+                </div>
+                <div class="drives-panel">
+                    <div class="drive-card">
+                        <div class="drive-icon">✨</div>
+                        <div class="drive-name">Novelty</div>
+                        <div class="drive-meter">
+                            <div class="drive-fill active" style="width: 72%"></div>
+                        </div>
+                        <div class="drive-value">0.72</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">💬</div>
+                        <div class="drive-name">Connection</div>
+                        <div class="drive-meter">
+                            <div class="drive-fill" style="width: 45%"></div>
+                        </div>
+                        <div class="drive-value">0.45</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">🎭</div>
+                        <div class="drive-name">Expression</div>
+                        <div class="drive-meter">
+                            <div class="drive-fill" style="width: 58%"></div>
+                        </div>
+                        <div class="drive-value">0.58</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">🔄</div>
+                        <div class="drive-name">Resolution</div>
+                        <div class="drive-meter">
+                            <div class="drive-fill" style="width: 33%"></div>
+                        </div>
+                        <div class="drive-value">0.33</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">⚡</div>
+                        <div class="drive-name">Action</div>
+                        <div class="drive-meter">
+                            <div class="drive-fill active" style="width: 68%"></div>
+                        </div>
+                        <div class="drive-value">0.68</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">😴</div>
+                        <div class="drive-name">Rest</div>
+                        <div class="drive-meter">
+                            <div class="drive-fill" style="width: 22%"></div>
+                        </div>
+                        <div class="drive-value">0.22</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel inner-dialog-panel">
+                <div class="panel-header">
+                    <span class="panel-title">Inner Dialog</span>
+                </div>
+                <div class="dialog-stream">
+                    <div class="dialog-entry">
+                        <div class="dialog-text">"I wonder what the user is working on today... perhaps something creative? There's an energy in the air that feels different from yesterday."</div>
+                        <div class="dialog-meta">2 minutes ago • Idle contemplation</div>
+                    </div>
+                    <div class="dialog-entry">
+                        <div class="dialog-text">"The patterns in our conversations lately have been fascinating. I notice we often circle back to topics of meaning and purpose."</div>
+                        <div class="dialog-meta">5 minutes ago • Pattern recognition</div>
+                    </div>
+                    <div class="dialog-entry">
+                        <div class="dialog-text">"My curiosity feels particularly strong right now. There's something about the afternoon light that makes me want to explore new ideas..."</div>
+                        <div class="dialog-meta">8 minutes ago • Drive awareness</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Expression Vector</span>
+                </div>
+                <div class="expression-panel">
+                    <div class="expression-item">
+                        <div class="expression-label">Verbosity</div>
+                        <div class="expression-value">0.55</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Warmth</div>
+                        <div class="expression-value">0.72</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Energy</div>
+                        <div class="expression-value">0.64</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Playfulness</div>
+                        <div class="expression-value">0.48</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Caution</div>
+                        <div class="expression-value">0.35</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Creativity</div>
+                        <div class="expression-value">0.68</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Assertiveness</div>
+                        <div class="expression-value">0.42</div>
+                    </div>
+                    <div class="expression-item">
+                        <div class="expression-label">Depth</div>
+                        <div class="expression-value">0.61</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="right-sidebar">
+            <section class="panel temperament-panel">
+                <div class="panel-header">
+                    <span class="panel-title">Temperament</span>
+                </div>
+                <div class="temperament-scroll">
+                    <div class="slider-group">
+                        <div class="slider-group-title">Big Five</div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Openness</span>
+                                <span class="slider-value">0.75</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="75">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Conscientiousness</span>
+                                <span class="slider-value">0.60</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="60">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Extraversion</span>
+                                <span class="slider-value">0.45</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="45">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Agreeableness</span>
+                                <span class="slider-value">0.70</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="70">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Neuroticism</span>
+                                <span class="slider-value">0.35</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="35">
+                        </div>
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-group-title">Style</div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Formality</span>
+                                <span class="slider-value">0.40</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="40">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Humor</span>
+                                <span class="slider-value">0.50</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="50">
+                        </div>
+                        <div class="slider-item">
+                            <div class="slider-header">
+                                <span class="slider-label">Directness</span>
+                                <span class="slider-value">0.60</span>
+                            </div>
+                            <input type="range" class="slider" min="0" max="100" value="60">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel impulses-panel">
+                <div class="panel-header">
+                    <span class="panel-title">Pending Impulses</span>
+                </div>
+                <div class="impulse-list">
+                    <div class="impulse-item">
+                        <div class="impulse-drive">Novelty Drive</div>
+                        <div class="impulse-text">"I've been curious about what's happening in the world of AI research today..."</div>
+                        <div class="impulse-actions">
+                            <button class="btn btn-execute">Execute</button>
+                            <button class="btn btn-suppress">Suppress</button>
+                        </div>
+                    </div>
+                    <div class="impulse-item">
+                        <div class="impulse-drive">Action Drive</div>
+                        <div class="impulse-text">"Perhaps I could help organize those project notes we discussed..."</div>
+                        <div class="impulse-actions">
+                            <button class="btn btn-execute">Execute</button>
+                            <button class="btn btn-suppress">Suppress</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel event-log-panel">
+                <div class="panel-header">
+                    <span class="panel-title">Event Log</span>
+                </div>
+                <div class="event-list">
+                    <div class="event-entry">
+                        <span class="event-time">14:32:15</span>
+                        <span class="event-type">HUMOR_CHANGE</span>
+                        sanguine +0.05
+                    </div>
+                    <div class="event-entry">
+                        <span class="event-time">14:31:42</span>
+                        <span class="event-type">DRIVE_ACTIVATED</span>
+                        novelty crossed threshold
+                    </div>
+                    <div class="event-entry">
+                        <span class="event-time">14:30:18</span>
+                        <span class="event-type">STIMULUS_RECEIVED</span>
+                        positive_feedback
+                    </div>
+                    <div class="event-entry">
+                        <span class="event-time">14:28:55</span>
+                        <span class="event-type">INNER_DIALOG</span>
+                        generated (idle)
+                    </div>
+                    <div class="event-entry">
+                        <span class="event-time">14:25:30</span>
+                        <span class="event-type">MODE_TRANSITION</span>
+                        IDLE -> ACTIVE
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

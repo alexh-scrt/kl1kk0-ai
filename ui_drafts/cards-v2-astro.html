@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Cards V2: Astrological Focus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0a0a10;
+            --bg-primary: #0e0e16;
+            --bg-card: #16161f;
+            --bg-elevated: #1e1e2a;
+            --border-color: #2a2a3a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #9090a8;
+            --text-muted: #606078;
+
+            --sanguine: #f0b429;
+            --choleric: #e85555;
+            --melancholic: #9f7aea;
+            --phlegmatic: #48bb78;
+
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+            --cosmic: #1e3a5f;
+            --star: #faf089;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(79, 70, 229, 0.06) 0%, transparent 50%);
+        }
+
+        .app {
+            padding: 24px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent-light), var(--star));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .current-sign {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+        }
+
+        .sign-symbol {
+            font-size: 24px;
+        }
+
+        .sign-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sign-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sign-detail {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .moon-phase {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .moon-icon {
+            font-size: 22px;
+        }
+
+        .date-display {
+            text-align: right;
+            padding-left: 16px;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .date-main {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .date-astro {
+            font-size: 11px;
+            color: var(--accent-light);
+        }
+
+        /* Main Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+        }
+
+        .card-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            color: var(--text-secondary);
+        }
+
+        .card-badge.warning {
+            background: rgba(232, 85, 85, 0.15);
+            color: var(--choleric);
+        }
+
+        .card-badge.active {
+            background: rgba(124, 58, 237, 0.2);
+            color: var(--accent-light);
+        }
+
+        /* Natal Chart Card - Large */
+        .card-natal-chart {
+            grid-column: span 5;
+            grid-row: span 2;
+        }
+
+        .natal-wheel {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 20px;
+        }
+
+        .wheel-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+        }
+
+        .wheel-ring.outer {
+            inset: 0;
+            border-width: 2px;
+            border-color: var(--accent);
+            opacity: 0.4;
+        }
+
+        .wheel-ring.middle {
+            inset: 30px;
+            border-style: dashed;
+            opacity: 0.3;
+        }
+
+        .wheel-ring.inner {
+            inset: 60px;
+            background: var(--bg-elevated);
+        }
+
+        .zodiac-signs {
+            position: absolute;
+            inset: 5px;
+        }
+
+        .zodiac-sign {
+            position: absolute;
+            font-size: 16px;
+            transform: translate(-50%, -50%);
+            opacity: 0.6;
+        }
+
+        .zodiac-sign.active {
+            opacity: 1;
+            font-size: 20px;
+            filter: drop-shadow(0 0 8px var(--accent-light));
+        }
+
+        .planet-positions {
+            position: absolute;
+            inset: 40px;
+        }
+
+        .planet-marker {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background: var(--bg-card);
+            border: 2px solid;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transform: translate(-50%, -50%);
+        }
+
+        .planet-marker.sun { border-color: var(--sanguine); }
+        .planet-marker.moon { border-color: var(--melancholic); }
+        .planet-marker.mercury { border-color: var(--choleric); }
+        .planet-marker.venus { border-color: var(--phlegmatic); }
+        .planet-marker.mars { border-color: var(--choleric); }
+
+        .wheel-center {
+            position: absolute;
+            inset: 90px;
+            background: radial-gradient(circle, var(--bg-card), var(--bg-elevated));
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .center-time {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .center-label {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .natal-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Planetary Status Card */
+        .card-planets {
+            grid-column: span 4;
+        }
+
+        .planet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .planet-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            gap: 12px;
+        }
+
+        .planet-icon {
+            font-size: 18px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .planet-info {
+            flex: 1;
+        }
+
+        .planet-name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .planet-position {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .planet-status {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .planet-status.retrograde {
+            background: rgba(232, 85, 85, 0.15);
+            color: var(--choleric);
+        }
+
+        .planet-status.direct {
+            background: rgba(72, 187, 120, 0.15);
+            color: var(--phlegmatic);
+        }
+
+        .planet-status.station {
+            background: rgba(240, 180, 41, 0.15);
+            color: var(--sanguine);
+        }
+
+        /* Daily Aspects Card */
+        .card-aspects {
+            grid-column: span 3;
+        }
+
+        .aspect-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .aspect-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            font-size: 11px;
+        }
+
+        .aspect-planets {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .aspect-symbol {
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        .aspect-type {
+            flex: 1;
+            color: var(--text-secondary);
+        }
+
+        .aspect-energy {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .aspect-energy.harmonious {
+            background: rgba(72, 187, 120, 0.15);
+            color: var(--phlegmatic);
+        }
+
+        .aspect-energy.tense {
+            background: rgba(232, 85, 85, 0.15);
+            color: var(--choleric);
+        }
+
+        .aspect-energy.neutral {
+            background: rgba(240, 180, 41, 0.15);
+            color: var(--sanguine);
+        }
+
+        /* Hormone Levels Card */
+        .card-hormones {
+            grid-column: span 4;
+        }
+
+        .hormone-bars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hormone-bar-item {
+            text-align: center;
+        }
+
+        .hormone-bar-visual {
+            height: 80px;
+            width: 24px;
+            margin: 0 auto 8px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hormone-bar-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-radius: 12px;
+            transition: height 0.5s ease;
+        }
+
+        .hormone-bar-item:nth-child(1) .hormone-bar-fill { background: linear-gradient(to top, #ef4444, #fca5a5); }
+        .hormone-bar-item:nth-child(2) .hormone-bar-fill { background: linear-gradient(to top, #f59e0b, #fcd34d); }
+        .hormone-bar-item:nth-child(3) .hormone-bar-fill { background: linear-gradient(to top, #10b981, #6ee7b7); }
+        .hormone-bar-item:nth-child(4) .hormone-bar-fill { background: linear-gradient(to top, #8b5cf6, #c4b5fd); }
+        .hormone-bar-item:nth-child(5) .hormone-bar-fill { background: linear-gradient(to top, #ec4899, #f9a8d4); }
+        .hormone-bar-item:nth-child(6) .hormone-bar-fill { background: linear-gradient(to top, #f472b6, #fbcfe8); }
+
+        .hormone-bar-name {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .hormone-bar-value {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Mood & Stress Card */
+        .card-mood-stress {
+            grid-column: span 3;
+        }
+
+        .mood-stress-visual {
+            display: flex;
+            gap: 16px;
+        }
+
+        .mood-section, .stress-section {
+            flex: 1;
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+        }
+
+        .mood-emoji {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .mood-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--melancholic);
+            margin-bottom: 4px;
+        }
+
+        .mood-score {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .stress-gauge-mini {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 8px;
+            position: relative;
+        }
+
+        .stress-gauge-mini svg {
+            transform: rotate(-90deg);
+        }
+
+        .stress-gauge-bg {
+            fill: none;
+            stroke: var(--bg-primary);
+            stroke-width: 6;
+        }
+
+        .stress-gauge-fill {
+            fill: none;
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+
+        .stress-value-mini {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .stress-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Circadian Card */
+        .card-circadian {
+            grid-column: span 5;
+        }
+
+        .circadian-timeline {
+            position: relative;
+            height: 80px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .circadian-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg,
+                rgba(139, 92, 246, 0.3) 0%,
+                rgba(251, 191, 36, 0.4) 25%,
+                rgba(99, 102, 241, 0.5) 50%,
+                rgba(251, 191, 36, 0.3) 75%,
+                rgba(139, 92, 246, 0.3) 100%
+            );
+        }
+
+        .circadian-now {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--text-primary);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .circadian-phase-label {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 10px;
+            padding: 4px 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 6px;
+        }
+
+        .circadian-hours {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 0 4px;
+        }
+
+        .circadian-hour {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .circadian-hour.now {
+            color: var(--accent-light);
+            font-weight: 600;
+        }
+
+        /* Four Humors Card */
+        .card-humors {
+            grid-column: span 4;
+        }
+
+        .humors-visual {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 100px;
+        }
+
+        .humor-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .humor-orb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--bg-deep);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .humor-orb.sanguine { background: var(--sanguine); box-shadow: 0 4px 15px rgba(240, 180, 41, 0.4); }
+        .humor-orb.choleric { background: var(--choleric); box-shadow: 0 4px 15px rgba(232, 85, 85, 0.4); }
+        .humor-orb.melancholic { background: var(--melancholic); box-shadow: 0 4px 15px rgba(159, 122, 234, 0.4); }
+        .humor-orb.phlegmatic { background: var(--phlegmatic); box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4); }
+
+        .humor-name {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* Energy Card */
+        .card-energy {
+            grid-column: span 3;
+        }
+
+        .energy-display {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .energy-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--accent) 0deg,
+                var(--accent-light) 259deg,
+                var(--bg-elevated) 259deg
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .energy-inner {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-card);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .energy-percent {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .energy-unit {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .energy-details {
+            flex: 1;
+        }
+
+        .energy-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .energy-label {
+            color: var(--text-muted);
+        }
+
+        .energy-value {
+            font-weight: 500;
+        }
+
+        /* Sleep Card */
+        .card-sleep {
+            grid-column: span 3;
+        }
+
+        .sleep-visual {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sleep-score-ring {
+            position: relative;
+            width: 70px;
+            height: 70px;
+        }
+
+        .sleep-score-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .sleep-ring-bg {
+            fill: none;
+            stroke: var(--bg-elevated);
+            stroke-width: 6;
+        }
+
+        .sleep-ring-fill {
+            fill: none;
+            stroke: var(--melatonin);
+            stroke-width: 6;
+            stroke-linecap: round;
+        }
+
+        .sleep-score-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--melatonin);
+        }
+
+        .sleep-breakdown {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sleep-stat {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+        }
+
+        .sleep-stat-label {
+            color: var(--text-muted);
+        }
+
+        .sleep-stat-value {
+            font-weight: 500;
+        }
+
+        /* Focus Card */
+        .card-focus {
+            grid-column: span 2;
+        }
+
+        .focus-display {
+            text-align: center;
+        }
+
+        .focus-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .focus-percent {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .focus-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Heart Card */
+        .card-heart {
+            grid-column: span 2;
+        }
+
+        .heart-display {
+            text-align: center;
+        }
+
+        .heart-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.1); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.05); }
+        }
+
+        .heart-bpm {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--choleric);
+        }
+
+        .heart-bpm span {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .heart-hrv {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* Today's Cosmic Advice */
+        .card-advice {
+            grid-column: span 4;
+        }
+
+        .advice-content {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .advice-icon {
+            font-size: 32px;
+            padding: 12px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+        }
+
+        .advice-text {
+            flex: 1;
+        }
+
+        .advice-main {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .advice-meta {
+            display: flex;
+            gap: 12px;
+        }
+
+        .advice-tag {
+            font-size: 10px;
+            padding: 4px 10px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">KL1KK0</div>
+                <div class="current-sign">
+                    <span class="sign-symbol">♑</span>
+                    <div class="sign-info">
+                        <span class="sign-name">Capricorn</span>
+                        <span class="sign-detail">Sun Sign • Cardinal Earth</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="moon-phase">
+                    <span class="moon-icon">🌓</span>
+                    <span>First Quarter</span>
+                </div>
+                <div class="date-display">
+                    <div class="date-main">January 23, 2025</div>
+                    <div class="date-astro">☉ 3° Aquarius • ☽ 15° Taurus</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Natal Chart Wheel -->
+            <div class="card card-natal-chart">
+                <div class="card-header">
+                    <span class="card-title">Natal Chart</span>
+                    <span class="card-badge active">Live Transit</span>
+                </div>
+                <div class="natal-wheel">
+                    <div class="wheel-ring outer"></div>
+                    <div class="wheel-ring middle"></div>
+                    <div class="wheel-ring inner"></div>
+                    <div class="zodiac-signs">
+                        <span class="zodiac-sign" style="top: 5%; left: 50%;">♈</span>
+                        <span class="zodiac-sign" style="top: 15%; left: 80%;">♉</span>
+                        <span class="zodiac-sign" style="top: 35%; left: 95%;">♊</span>
+                        <span class="zodiac-sign" style="top: 60%; left: 95%;">♋</span>
+                        <span class="zodiac-sign" style="top: 82%; left: 80%;">♌</span>
+                        <span class="zodiac-sign" style="top: 95%; left: 50%;">♍</span>
+                        <span class="zodiac-sign" style="top: 82%; left: 20%;">♎</span>
+                        <span class="zodiac-sign" style="top: 60%; left: 5%;">♏</span>
+                        <span class="zodiac-sign" style="top: 35%; left: 5%;">♐</span>
+                        <span class="zodiac-sign active" style="top: 15%; left: 20%;">♑</span>
+                        <span class="zodiac-sign" style="top: 5%; left: 35%;">♒</span>
+                        <span class="zodiac-sign" style="top: 5%; left: 65%;">♓</span>
+                    </div>
+                    <div class="planet-positions">
+                        <div class="planet-marker sun" style="top: 20%; left: 30%;">☉</div>
+                        <div class="planet-marker moon" style="top: 45%; left: 85%;">☽</div>
+                        <div class="planet-marker mercury" style="top: 25%; left: 40%;">☿</div>
+                        <div class="planet-marker venus" style="top: 70%; left: 75%;">♀</div>
+                        <div class="planet-marker mars" style="top: 55%; left: 15%;">♂</div>
+                    </div>
+                    <div class="wheel-center">
+                        <div class="center-time">14:32</div>
+                        <div class="center-label">Local Time</div>
+                    </div>
+                </div>
+                <div class="natal-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--sanguine)"></div>Sun</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--melancholic)"></div>Moon</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--choleric)"></div>Mercury</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--phlegmatic)"></div>Venus</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--choleric)"></div>Mars</div>
+                </div>
+            </div>
+
+            <!-- Planetary Status -->
+            <div class="card card-planets">
+                <div class="card-header">
+                    <span class="card-title">Planetary Status</span>
+                    <span class="card-badge warning">1 Retrograde</span>
+                </div>
+                <div class="planet-list">
+                    <div class="planet-row">
+                        <span class="planet-icon">☿</span>
+                        <div class="planet-info">
+                            <div class="planet-name">Mercury</div>
+                            <div class="planet-position">14° Capricorn</div>
+                        </div>
+                        <span class="planet-status retrograde">Retrograde</span>
+                    </div>
+                    <div class="planet-row">
+                        <span class="planet-icon">♀</span>
+                        <div class="planet-info">
+                            <div class="planet-name">Venus</div>
+                            <div class="planet-position">22° Pisces</div>
+                        </div>
+                        <span class="planet-status direct">Direct</span>
+                    </div>
+                    <div class="planet-row">
+                        <span class="planet-icon">♂</span>
+                        <div class="planet-info">
+                            <div class="planet-name">Mars</div>
+                            <div class="planet-position">8° Aquarius</div>
+                        </div>
+                        <span class="planet-status direct">Direct</span>
+                    </div>
+                    <div class="planet-row">
+                        <span class="planet-icon">♃</span>
+                        <div class="planet-info">
+                            <div class="planet-name">Jupiter</div>
+                            <div class="planet-position">11° Gemini</div>
+                        </div>
+                        <span class="planet-status station">Station</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Aspects -->
+            <div class="card card-aspects">
+                <div class="card-header">
+                    <span class="card-title">Today's Aspects</span>
+                </div>
+                <div class="aspect-list">
+                    <div class="aspect-item">
+                        <div class="aspect-planets">☉ <span class="aspect-symbol">△</span> ☽</div>
+                        <span class="aspect-type">Trine</span>
+                        <span class="aspect-energy harmonious">Harmonious</span>
+                    </div>
+                    <div class="aspect-item">
+                        <div class="aspect-planets">☿ <span class="aspect-symbol">□</span> ♂</div>
+                        <span class="aspect-type">Square</span>
+                        <span class="aspect-energy tense">Tense</span>
+                    </div>
+                    <div class="aspect-item">
+                        <div class="aspect-planets">♀ <span class="aspect-symbol">⚹</span> ♃</div>
+                        <span class="aspect-type">Sextile</span>
+                        <span class="aspect-energy harmonious">Harmonious</span>
+                    </div>
+                    <div class="aspect-item">
+                        <div class="aspect-planets">☽ <span class="aspect-symbol">☌</span> ♅</div>
+                        <span class="aspect-type">Conjunction</span>
+                        <span class="aspect-energy neutral">Neutral</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hormone Levels -->
+            <div class="card card-hormones">
+                <div class="card-header">
+                    <span class="card-title">Hormone Levels</span>
+                </div>
+                <div class="hormone-bars">
+                    <div class="hormone-bar-item">
+                        <div class="hormone-bar-visual">
+                            <div class="hormone-bar-fill" style="height: 45%"></div>
+                        </div>
+                        <div class="hormone-bar-name">Cortisol</div>
+                        <div class="hormone-bar-value">0.45</div>
+                    </div>
+                    <div class="hormone-bar-item">
+                        <div class="hormone-bar-visual">
+                            <div class="hormone-bar-fill" style="height: 72%"></div>
+                        </div>
+                        <div class="hormone-bar-name">Dopamine</div>
+                        <div class="hormone-bar-value">0.72</div>
+                    </div>
+                    <div class="hormone-bar-item">
+                        <div class="hormone-bar-visual">
+                            <div class="hormone-bar-fill" style="height: 68%"></div>
+                        </div>
+                        <div class="hormone-bar-name">Serotonin</div>
+                        <div class="hormone-bar-value">0.68</div>
+                    </div>
+                    <div class="hormone-bar-item">
+                        <div class="hormone-bar-visual">
+                            <div class="hormone-bar-fill" style="height: 22%"></div>
+                        </div>
+                        <div class="hormone-bar-name">Melatonin</div>
+                        <div class="hormone-bar-value">0.22</div>
+                    </div>
+                    <div class="hormone-bar-item">
+                        <div class="hormone-bar-visual">
+                            <div class="hormone-bar-fill" style="height: 38%"></div>
+                        </div>
+                        <div class="hormone-bar-name">Adrenaline</div>
+                        <div class="hormone-bar-value">0.38</div>
+                    </div>
+                    <div class="hormone-bar-item">
+                        <div class="hormone-bar-visual">
+                            <div class="hormone-bar-fill" style="height: 54%"></div>
+                        </div>
+                        <div class="hormone-bar-name">Oxytocin</div>
+                        <div class="hormone-bar-value">0.54</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mood & Stress -->
+            <div class="card card-mood-stress">
+                <div class="card-header">
+                    <span class="card-title">Mood & Stress</span>
+                </div>
+                <div class="mood-stress-visual">
+                    <div class="mood-section">
+                        <div class="mood-emoji">😌</div>
+                        <div class="mood-label">Contemplative</div>
+                        <div class="mood-score">Valence: +0.3</div>
+                    </div>
+                    <div class="stress-section">
+                        <div class="stress-gauge-mini">
+                            <svg width="60" height="60" viewBox="0 0 60 60">
+                                <circle class="stress-gauge-bg" cx="30" cy="30" r="25"/>
+                                <circle class="stress-gauge-fill" cx="30" cy="30" r="25"
+                                    stroke="#4ade80"
+                                    stroke-dasharray="157"
+                                    stroke-dashoffset="107"/>
+                            </svg>
+                            <div class="stress-value-mini">32</div>
+                        </div>
+                        <div class="stress-label">Low Stress</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Circadian Rhythm -->
+            <div class="card card-circadian">
+                <div class="card-header">
+                    <span class="card-title">Circadian Rhythm</span>
+                    <span class="card-badge">Afternoon Peak</span>
+                </div>
+                <div class="circadian-timeline">
+                    <div class="circadian-gradient"></div>
+                    <div class="circadian-now" style="left: 61%"></div>
+                    <div class="circadian-phase-label">High Energy</div>
+                </div>
+                <div class="circadian-hours">
+                    <span class="circadian-hour">6am</span>
+                    <span class="circadian-hour">9am</span>
+                    <span class="circadian-hour">12pm</span>
+                    <span class="circadian-hour now">3pm</span>
+                    <span class="circadian-hour">6pm</span>
+                    <span class="circadian-hour">9pm</span>
+                    <span class="circadian-hour">12am</span>
+                </div>
+            </div>
+
+            <!-- Four Humors -->
+            <div class="card card-humors">
+                <div class="card-header">
+                    <span class="card-title">Four Humors</span>
+                </div>
+                <div class="humors-visual">
+                    <div class="humor-column">
+                        <div class="humor-orb sanguine">62</div>
+                        <div class="humor-name">Sanguine</div>
+                    </div>
+                    <div class="humor-column">
+                        <div class="humor-orb choleric">31</div>
+                        <div class="humor-name">Choleric</div>
+                    </div>
+                    <div class="humor-column">
+                        <div class="humor-orb melancholic">45</div>
+                        <div class="humor-name">Melancholic</div>
+                    </div>
+                    <div class="humor-column">
+                        <div class="humor-orb phlegmatic">67</div>
+                        <div class="humor-name">Phlegmatic</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Energy -->
+            <div class="card card-energy">
+                <div class="card-header">
+                    <span class="card-title">Energy</span>
+                </div>
+                <div class="energy-display">
+                    <div class="energy-circle">
+                        <div class="energy-inner">
+                            <div class="energy-percent">72</div>
+                            <div class="energy-unit">%</div>
+                        </div>
+                    </div>
+                    <div class="energy-details">
+                        <div class="energy-row">
+                            <span class="energy-label">Physical</span>
+                            <span class="energy-value">68%</span>
+                        </div>
+                        <div class="energy-row">
+                            <span class="energy-label">Mental</span>
+                            <span class="energy-value">75%</span>
+                        </div>
+                        <div class="energy-row">
+                            <span class="energy-label">Emotional</span>
+                            <span class="energy-value">70%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sleep -->
+            <div class="card card-sleep">
+                <div class="card-header">
+                    <span class="card-title">Last Night's Sleep</span>
+                </div>
+                <div class="sleep-visual">
+                    <div class="sleep-score-ring">
+                        <svg width="70" height="70" viewBox="0 0 70 70">
+                            <circle class="sleep-ring-bg" cx="35" cy="35" r="28"/>
+                            <circle class="sleep-ring-fill" cx="35" cy="35" r="28"
+                                stroke-dasharray="176"
+                                stroke-dashoffset="28"/>
+                        </svg>
+                        <div class="sleep-score-value">84</div>
+                    </div>
+                    <div class="sleep-breakdown">
+                        <div class="sleep-stat">
+                            <span class="sleep-stat-label">Duration</span>
+                            <span class="sleep-stat-value">7h 24m</span>
+                        </div>
+                        <div class="sleep-stat">
+                            <span class="sleep-stat-label">Deep Sleep</span>
+                            <span class="sleep-stat-value">1h 45m</span>
+                        </div>
+                        <div class="sleep-stat">
+                            <span class="sleep-stat-label">REM</span>
+                            <span class="sleep-stat-value">1h 52m</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Focus -->
+            <div class="card card-focus">
+                <div class="card-header">
+                    <span class="card-title">Focus</span>
+                </div>
+                <div class="focus-display">
+                    <div class="focus-icon">🎯</div>
+                    <div class="focus-percent">78%</div>
+                    <div class="focus-label">Deep Work Mode</div>
+                </div>
+            </div>
+
+            <!-- Heart -->
+            <div class="card card-heart">
+                <div class="card-header">
+                    <span class="card-title">Heart</span>
+                </div>
+                <div class="heart-display">
+                    <div class="heart-icon">❤️</div>
+                    <div class="heart-bpm">72 <span>bpm</span></div>
+                    <div class="heart-hrv">HRV: 58ms</div>
+                </div>
+            </div>
+
+            <!-- Today's Cosmic Advice -->
+            <div class="card card-advice">
+                <div class="card-header">
+                    <span class="card-title">Cosmic Guidance</span>
+                </div>
+                <div class="advice-content">
+                    <div class="advice-icon">🔮</div>
+                    <div class="advice-text">
+                        <div class="advice-main">
+                            With Mercury retrograde in your sign, communication requires extra care today.
+                            The Sun-Moon trine supports introspection—ideal for journaling or creative work.
+                        </div>
+                        <div class="advice-meta">
+                            <span class="advice-tag">☿ Rx in ♑</span>
+                            <span class="advice-tag">☉ △ ☽</span>
+                            <span class="advice-tag">🌓 First Quarter</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

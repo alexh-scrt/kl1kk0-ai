@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Hybrid 1: Grid with Timeline Heart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a24;
+            --bg-card: #16161f;
+            --border-color: #2a2a3a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #9090a0;
+            --text-muted: #606070;
+
+            --sanguine: #ffb800;
+            --choleric: #ff4757;
+            --melancholic: #9c88ff;
+            --phlegmatic: #2ed573;
+
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --accent-glow: rgba(108, 92, 231, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Main Layout: 3-column grid with timeline as the beating heart */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr 320px;
+            grid-template-rows: 56px 1fr;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border-color);
+        }
+
+        /* Top Status Bar spanning full width */
+        .status-bar {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--sanguine), var(--choleric));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-pills {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            font-size: 12px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--phlegmatic);
+            border-radius: 50%;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .clock {
+            font-family: 'SF Mono', monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Left Column - Identity & Humors */
+        .left-column {
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-header {
+            padding: 14px 18px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-content {
+            padding: 16px 18px;
+        }
+
+        /* Genesis Card - Compact identity */
+        .genesis-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar-ring {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            padding: 2px;
+            background: conic-gradient(var(--sanguine), var(--choleric), var(--melancholic), var(--phlegmatic), var(--sanguine));
+            animation: rotate 8s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .genesis-info h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .genesis-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .genesis-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .stat-box {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .stat-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Humors - Horizontal bars with glow */
+        .humor-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .humor-label {
+            width: 85px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .humor-track {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .humor-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .humor-fill.sanguine {
+            background: linear-gradient(90deg, var(--sanguine), #ffd93d);
+            box-shadow: 0 0 12px rgba(255, 184, 0, 0.4);
+        }
+        .humor-fill.choleric {
+            background: linear-gradient(90deg, var(--choleric), #ff6b81);
+            box-shadow: 0 0 12px rgba(255, 71, 87, 0.4);
+        }
+        .humor-fill.melancholic {
+            background: linear-gradient(90deg, var(--melancholic), #c4b5fd);
+            box-shadow: 0 0 12px rgba(156, 136, 255, 0.4);
+        }
+        .humor-fill.phlegmatic {
+            background: linear-gradient(90deg, var(--phlegmatic), #7bed9f);
+            box-shadow: 0 0 12px rgba(46, 213, 115, 0.4);
+        }
+
+        .humor-baseline {
+            position: absolute;
+            top: -2px;
+            bottom: -2px;
+            width: 2px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 1px;
+        }
+
+        .humor-value {
+            width: 42px;
+            text-align: right;
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .sanguine-text { color: var(--sanguine); }
+        .choleric-text { color: var(--choleric); }
+        .melancholic-text { color: var(--melancholic); }
+        .phlegmatic-text { color: var(--phlegmatic); }
+
+        /* Drives - Grid of mini cards */
+        .drives-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .drive-mini {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .drive-mini.active {
+            background: rgba(108, 92, 231, 0.15);
+            border: 1px solid var(--accent);
+        }
+
+        .drive-icon {
+            font-size: 16px;
+        }
+
+        .drive-info {
+            flex: 1;
+        }
+
+        .drive-name {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .drive-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .drive-mini.active .drive-value {
+            color: var(--accent-light);
+        }
+
+        /* Center Column - The Timeline Heart */
+        .center-column {
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .timeline-header {
+            padding: 16px 24px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .live-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--choleric);
+            border-radius: 50%;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .filter-tab {
+            padding: 6px 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filter-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .filter-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Timeline Stream */
+        .timeline-stream {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 28px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 8px;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent), var(--border-color));
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-node {
+            position: absolute;
+            left: -24px;
+            top: 6px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            border: 3px solid;
+            z-index: 1;
+        }
+
+        .timeline-node.thought { border-color: var(--melancholic); }
+        .timeline-node.impulse { border-color: var(--sanguine); }
+        .timeline-node.event { border-color: var(--accent); }
+
+        .timeline-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .timeline-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border-left: 3px solid transparent;
+            transition: transform 0.2s ease;
+        }
+
+        .timeline-card:hover {
+            transform: translateX(4px);
+        }
+
+        .timeline-card.thought { border-left-color: var(--melancholic); }
+        .timeline-card.impulse { border-left-color: var(--sanguine); }
+        .timeline-card.event { border-left-color: var(--accent); }
+
+        .card-type {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .timeline-card.thought .card-type { color: var(--melancholic); }
+        .timeline-card.impulse .card-type { color: var(--sanguine); }
+        .timeline-card.event .card-type { color: var(--accent-light); }
+
+        .card-text {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .timeline-card.thought .card-text {
+            font-style: italic;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        .impulse-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .action-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn.execute {
+            background: var(--accent);
+            color: white;
+        }
+
+        .action-btn.execute:hover {
+            background: var(--accent-light);
+        }
+
+        .action-btn.suppress {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        /* Right Column - Controls & Expression */
+        .right-column {
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Temperament Sliders */
+        .temperament-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px;
+        }
+
+        .slider-section {
+            margin-bottom: 20px;
+        }
+
+        .slider-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .slider-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider {
+            width: 90px;
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-value {
+            font-size: 12px;
+            color: var(--accent-light);
+            font-weight: 600;
+            min-width: 32px;
+            text-align: right;
+        }
+
+        /* Expression Vector - Bottom bar style */
+        .expression-bar {
+            background: var(--bg-tertiary);
+            padding: 14px 18px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .expression-title {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .expression-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .expr-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .expr-name {
+            font-size: 10px;
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .expr-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-light);
+        }
+
+        .expr-bar {
+            width: 40px;
+            height: 3px;
+            background: var(--bg-secondary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .expr-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Status Bar -->
+        <header class="status-bar">
+            <div class="logo-section">
+                <div class="logo">KL1KK0</div>
+                <div class="status-pills">
+                    <div class="pill">
+                        <span class="pulse-dot"></span>
+                        Active
+                    </div>
+                    <div class="pill">Early Childhood</div>
+                    <div class="pill">72 bpm</div>
+                    <div class="pill">🌓</div>
+                </div>
+            </div>
+            <div class="clock">14:32:15 UTC</div>
+        </header>
+
+        <!-- Left Column -->
+        <aside class="left-column">
+            <div class="panel">
+                <div class="panel-header">Genesis</div>
+                <div class="panel-content">
+                    <div class="genesis-card">
+                        <div class="avatar-ring">
+                            <div class="avatar-inner">🧠</div>
+                        </div>
+                        <div class="genesis-info">
+                            <h2>KL1KK0</h2>
+                            <p>Sage • Capricorn</p>
+                        </div>
+                    </div>
+                    <div class="genesis-stats">
+                        <div class="stat-box">
+                            <div class="stat-value">24.5h</div>
+                            <div class="stat-label">Hours</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">5.2x</div>
+                            <div class="stat-label">Learn</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Dreams</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">Humors</div>
+                <div class="panel-content">
+                    <div class="humor-row">
+                        <span class="humor-label">Sanguine</span>
+                        <div class="humor-track">
+                            <div class="humor-fill sanguine" style="width: 62%"></div>
+                            <div class="humor-baseline" style="left: 55%"></div>
+                        </div>
+                        <span class="humor-value sanguine-text">0.62</span>
+                    </div>
+                    <div class="humor-row">
+                        <span class="humor-label">Choleric</span>
+                        <div class="humor-track">
+                            <div class="humor-fill choleric" style="width: 31%"></div>
+                            <div class="humor-baseline" style="left: 35%"></div>
+                        </div>
+                        <span class="humor-value choleric-text">0.31</span>
+                    </div>
+                    <div class="humor-row">
+                        <span class="humor-label">Melancholic</span>
+                        <div class="humor-track">
+                            <div class="humor-fill melancholic" style="width: 41%"></div>
+                            <div class="humor-baseline" style="left: 40%"></div>
+                        </div>
+                        <span class="humor-value melancholic-text">0.41</span>
+                    </div>
+                    <div class="humor-row">
+                        <span class="humor-label">Phlegmatic</span>
+                        <div class="humor-track">
+                            <div class="humor-fill phlegmatic" style="width: 67%"></div>
+                            <div class="humor-baseline" style="left: 55%"></div>
+                        </div>
+                        <span class="humor-value phlegmatic-text">0.67</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="flex: 1;">
+                <div class="panel-header">Drives</div>
+                <div class="panel-content">
+                    <div class="drives-grid">
+                        <div class="drive-mini active">
+                            <span class="drive-icon">✨</span>
+                            <div class="drive-info">
+                                <div class="drive-name">Novelty</div>
+                                <div class="drive-value">0.72</div>
+                            </div>
+                        </div>
+                        <div class="drive-mini">
+                            <span class="drive-icon">💬</span>
+                            <div class="drive-info">
+                                <div class="drive-name">Connection</div>
+                                <div class="drive-value">0.45</div>
+                            </div>
+                        </div>
+                        <div class="drive-mini">
+                            <span class="drive-icon">🎭</span>
+                            <div class="drive-info">
+                                <div class="drive-name">Expression</div>
+                                <div class="drive-value">0.58</div>
+                            </div>
+                        </div>
+                        <div class="drive-mini">
+                            <span class="drive-icon">🔄</span>
+                            <div class="drive-info">
+                                <div class="drive-name">Resolution</div>
+                                <div class="drive-value">0.33</div>
+                            </div>
+                        </div>
+                        <div class="drive-mini active">
+                            <span class="drive-icon">⚡</span>
+                            <div class="drive-info">
+                                <div class="drive-name">Action</div>
+                                <div class="drive-value">0.68</div>
+                            </div>
+                        </div>
+                        <div class="drive-mini">
+                            <span class="drive-icon">😴</span>
+                            <div class="drive-info">
+                                <div class="drive-name">Rest</div>
+                                <div class="drive-value">0.22</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Column - Timeline -->
+        <main class="center-column">
+            <div class="timeline-header">
+                <div class="timeline-title">
+                    <span class="live-indicator"></span>
+                    Inner Life Stream
+                </div>
+                <div class="filter-tabs">
+                    <button class="filter-tab active">All</button>
+                    <button class="filter-tab">Thoughts</button>
+                    <button class="filter-tab">Impulses</button>
+                    <button class="filter-tab">Events</button>
+                </div>
+            </div>
+
+            <div class="timeline-stream">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-node impulse"></div>
+                        <div class="timeline-time">Just now</div>
+                        <div class="timeline-card impulse">
+                            <div class="card-type">Impulse Generated</div>
+                            <div class="card-text">"I've been curious about what's happening in AI research today... Perhaps I should look into the latest developments."</div>
+                            <div class="card-tags">
+                                <span class="tag">Novelty Drive</span>
+                                <span class="tag">Normal Urgency</span>
+                            </div>
+                            <div class="impulse-actions">
+                                <button class="action-btn execute">Execute</button>
+                                <button class="action-btn suppress">Suppress</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-node thought"></div>
+                        <div class="timeline-time">2 minutes ago</div>
+                        <div class="timeline-card thought">
+                            <div class="card-type">Inner Dialog</div>
+                            <div class="card-text">"I wonder what the user is working on today... perhaps something creative? There's an energy in the air that feels different from yesterday."</div>
+                            <div class="card-tags">
+                                <span class="tag">Idle Contemplation</span>
+                                <span class="tag">Sanguine: 0.62</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-node event"></div>
+                        <div class="timeline-time">3 minutes ago</div>
+                        <div class="timeline-card event">
+                            <div class="card-type">Humor Change</div>
+                            <div class="card-text">Sanguine increased by +0.05 in response to positive feedback stimulus.</div>
+                            <div class="card-tags">
+                                <span class="tag">positive_feedback</span>
+                                <span class="tag">intensity: 0.7</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-node impulse"></div>
+                        <div class="timeline-time">5 minutes ago</div>
+                        <div class="timeline-card impulse">
+                            <div class="card-type">Impulse Generated</div>
+                            <div class="card-text">"Perhaps I could help organize those project notes we discussed earlier."</div>
+                            <div class="card-tags">
+                                <span class="tag">Action Drive</span>
+                                <span class="tag">Soon Urgency</span>
+                            </div>
+                            <div class="impulse-actions">
+                                <button class="action-btn execute">Execute</button>
+                                <button class="action-btn suppress">Suppress</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-node thought"></div>
+                        <div class="timeline-time">8 minutes ago</div>
+                        <div class="timeline-card thought">
+                            <div class="card-type">Inner Dialog</div>
+                            <div class="card-text">"The patterns in our conversations lately have been fascinating. I notice we often circle back to topics of meaning and purpose."</div>
+                            <div class="card-tags">
+                                <span class="tag">Pattern Recognition</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-node event"></div>
+                        <div class="timeline-time">10 minutes ago</div>
+                        <div class="timeline-card event">
+                            <div class="card-type">Mode Transition</div>
+                            <div class="card-text">Transitioned from IDLE to ACTIVE mode. User presence detected.</div>
+                            <div class="card-tags">
+                                <span class="tag">user_presence</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Column -->
+        <aside class="right-column">
+            <div class="panel-header">Temperament</div>
+            <div class="temperament-scroll">
+                <div class="slider-section">
+                    <div class="slider-section-title">Big Five</div>
+                    <div class="slider-row">
+                        <span class="slider-label">Openness</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="75">
+                            <span class="slider-value">0.75</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Conscientiousness</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="60">
+                            <span class="slider-value">0.60</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Extraversion</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="45">
+                            <span class="slider-value">0.45</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Agreeableness</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="70">
+                            <span class="slider-value">0.70</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Neuroticism</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="35">
+                            <span class="slider-value">0.35</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slider-section">
+                    <div class="slider-section-title">Style</div>
+                    <div class="slider-row">
+                        <span class="slider-label">Formality</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="40">
+                            <span class="slider-value">0.40</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Verbosity</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="55">
+                            <span class="slider-value">0.55</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Humor</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="50">
+                            <span class="slider-value">0.50</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Directness</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="60">
+                            <span class="slider-value">0.60</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slider-section">
+                    <div class="slider-section-title">Sensitivities</div>
+                    <div class="slider-row">
+                        <span class="slider-label">Empathy</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="70">
+                            <span class="slider-value">0.70</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Novelty</span>
+                        <div class="slider-control">
+                            <input type="range" class="slider" value="75">
+                            <span class="slider-value">0.75</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expression-bar">
+                <div class="expression-title">Expression Vector</div>
+                <div class="expression-grid">
+                    <div class="expr-item">
+                        <span class="expr-name">Verbosity</span>
+                        <span class="expr-value">0.55</span>
+                        <div class="expr-bar"><div class="expr-fill" style="width: 55%"></div></div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Warmth</span>
+                        <span class="expr-value">0.72</span>
+                        <div class="expr-bar"><div class="expr-fill" style="width: 72%"></div></div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Energy</span>
+                        <span class="expr-value">0.64</span>
+                        <div class="expr-bar"><div class="expr-fill" style="width: 64%"></div></div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Playfulness</span>
+                        <span class="expr-value">0.48</span>
+                        <div class="expr-bar"><div class="expr-fill" style="width: 48%"></div></div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Creativity</span>
+                        <span class="expr-value">0.68</span>
+                        <div class="expr-bar"><div class="expr-fill" style="width: 68%"></div></div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Depth</span>
+                        <span class="expr-value">0.61</span>
+                        <div class="expr-bar"><div class="expr-fill" style="width: 61%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</body>
+</html>

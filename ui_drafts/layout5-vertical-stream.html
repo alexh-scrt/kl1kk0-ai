@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Layout 5: Vertical Stream</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0f0f0f;
+            --bg-primary: #171717;
+            --bg-secondary: #1f1f1f;
+            --bg-tertiary: #2a2a2a;
+            --border-color: #333;
+            --text-primary: #f5f5f5;
+            --text-secondary: #999;
+            --text-muted: #666;
+
+            --sanguine: #ffb800;
+            --choleric: #ff4757;
+            --melancholic: #9c88ff;
+            --phlegmatic: #2ed573;
+
+            --accent: #7c3aed;
+            --accent-light: #a78bfa;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Two column layout - fixed left, scrolling right */
+        .layout {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            height: 100vh;
+        }
+
+        /* Left sidebar - Fixed control panel */
+        .sidebar {
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Logo header */
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--phlegmatic);
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Humor gauges - vertical stack */
+        .humors-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .humor-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .humor-label {
+            width: 100px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .humor-bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .humor-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .humor-bar.sanguine { background: linear-gradient(90deg, var(--sanguine), #ffd93d); }
+        .humor-bar.choleric { background: linear-gradient(90deg, var(--choleric), #ff6b81); }
+        .humor-bar.melancholic { background: linear-gradient(90deg, var(--melancholic), #c4b5fd); }
+        .humor-bar.phlegmatic { background: linear-gradient(90deg, var(--phlegmatic), #7bed9f); }
+
+        .humor-baseline {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .humor-value {
+            width: 50px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+
+        .humor-value.sanguine { color: var(--sanguine); }
+        .humor-value.choleric { color: var(--choleric); }
+        .humor-value.melancholic { color: var(--melancholic); }
+        .humor-value.phlegmatic { color: var(--phlegmatic); }
+
+        /* Drives - compact horizontal */
+        .drives-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .drives-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .drive-card {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drive-card.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        .drive-icon {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .drive-name {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .drive-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .drive-card.active .drive-value {
+            color: var(--accent-light);
+        }
+
+        /* Temperament - collapsible accordion */
+        .temperament-section {
+            padding: 20px 24px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .accordion-item {
+            margin-bottom: 8px;
+        }
+
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .accordion-header:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .accordion-icon {
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .accordion-content {
+            padding: 12px 14px;
+            display: none;
+        }
+
+        .accordion-item.open .accordion-content {
+            display: block;
+        }
+
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .slider-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mini-slider {
+            width: 100px;
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .mini-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .slider-value {
+            font-size: 12px;
+            color: var(--accent-light);
+            font-weight: 600;
+            min-width: 32px;
+            text-align: right;
+        }
+
+        /* Main stream area */
+        .stream-area {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Stream header with tabs */
+        .stream-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-primary);
+        }
+
+        .stream-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .stream-tab {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .stream-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .stream-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .stream-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* Stream content */
+        .stream-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        /* Timeline stream */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -26px;
+            top: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 2px solid;
+        }
+
+        .timeline-dot.thought { border-color: var(--melancholic); }
+        .timeline-dot.impulse { border-color: var(--sanguine); }
+        .timeline-dot.event { border-color: var(--accent); }
+        .timeline-dot.dream { border-color: var(--phlegmatic); }
+
+        .timeline-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .timeline-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            border-left: 3px solid transparent;
+        }
+
+        .timeline-card.thought { border-left-color: var(--melancholic); }
+        .timeline-card.impulse { border-left-color: var(--sanguine); }
+        .timeline-card.event { border-left-color: var(--accent); }
+        .timeline-card.dream { border-left-color: var(--phlegmatic); }
+
+        .timeline-type {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .timeline-card.thought .timeline-type { color: var(--melancholic); }
+        .timeline-card.impulse .timeline-type { color: var(--sanguine); }
+        .timeline-card.event .timeline-type { color: var(--accent); }
+        .timeline-card.dream .timeline-type { color: var(--phlegmatic); }
+
+        .timeline-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .timeline-card.thought .timeline-text {
+            font-style: italic;
+        }
+
+        .timeline-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .meta-tag {
+            padding: 2px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        /* Impulse actions in timeline */
+        .impulse-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .impulse-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .impulse-btn.execute {
+            background: var(--accent);
+            color: white;
+        }
+
+        .impulse-btn.suppress {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        /* Expression vector bar at bottom */
+        .expression-bar {
+            padding: 16px 24px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .expression-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .expression-items {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .expression-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .expression-name {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .expression-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .expression-bar-mini {
+            width: 60px;
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .expression-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Event log stream */
+        .event-stream {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 12px;
+        }
+
+        .event-line {
+            display: flex;
+            gap: 16px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--bg-secondary);
+        }
+
+        .event-time {
+            color: var(--text-muted);
+            min-width: 70px;
+        }
+
+        .event-type {
+            color: var(--accent-light);
+            min-width: 140px;
+        }
+
+        .event-desc {
+            color: var(--text-secondary);
+        }
+
+        /* Dream stream */
+        .dream-entry {
+            background: linear-gradient(135deg, var(--bg-secondary), rgba(156, 136, 255, 0.1));
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(156, 136, 255, 0.2);
+        }
+
+        .dream-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .dream-type {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--phlegmatic);
+            font-weight: 600;
+        }
+
+        .dream-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .dream-narrative {
+            font-style: italic;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        .dream-effects {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .dream-effect {
+            font-size: 11px;
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-color);
+        }
+
+        /* Tab content visibility */
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-row">
+                    <div class="logo">KL1KK0</div>
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        Active
+                    </div>
+                </div>
+                <div class="meta-row">
+                    <div class="meta-item">
+                        <span>🧒</span>
+                        <span>Early Childhood</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>💗</span>
+                        <span>72 bpm</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>🌓</span>
+                        <span>First Quarter</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="humors-section">
+                <div class="section-title">Humors</div>
+                <div class="humor-row">
+                    <span class="humor-label">Sanguine</span>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar sanguine" style="width: 62%"></div>
+                        <div class="humor-baseline" style="left: 55%"></div>
+                    </div>
+                    <span class="humor-value sanguine">0.62</span>
+                </div>
+                <div class="humor-row">
+                    <span class="humor-label">Choleric</span>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar choleric" style="width: 31%"></div>
+                        <div class="humor-baseline" style="left: 35%"></div>
+                    </div>
+                    <span class="humor-value choleric">0.31</span>
+                </div>
+                <div class="humor-row">
+                    <span class="humor-label">Melancholic</span>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar melancholic" style="width: 41%"></div>
+                        <div class="humor-baseline" style="left: 40%"></div>
+                    </div>
+                    <span class="humor-value melancholic">0.41</span>
+                </div>
+                <div class="humor-row">
+                    <span class="humor-label">Phlegmatic</span>
+                    <div class="humor-bar-container">
+                        <div class="humor-bar phlegmatic" style="width: 67%"></div>
+                        <div class="humor-baseline" style="left: 55%"></div>
+                    </div>
+                    <span class="humor-value phlegmatic">0.67</span>
+                </div>
+            </div>
+
+            <div class="drives-section">
+                <div class="section-title">Drives</div>
+                <div class="drives-grid">
+                    <div class="drive-card active">
+                        <div class="drive-icon">✨</div>
+                        <div class="drive-name">Novelty</div>
+                        <div class="drive-value">0.72</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">💬</div>
+                        <div class="drive-name">Connect</div>
+                        <div class="drive-value">0.45</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">🎭</div>
+                        <div class="drive-name">Express</div>
+                        <div class="drive-value">0.58</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">🔄</div>
+                        <div class="drive-name">Resolve</div>
+                        <div class="drive-value">0.33</div>
+                    </div>
+                    <div class="drive-card active">
+                        <div class="drive-icon">⚡</div>
+                        <div class="drive-name">Action</div>
+                        <div class="drive-value">0.68</div>
+                    </div>
+                    <div class="drive-card">
+                        <div class="drive-icon">😴</div>
+                        <div class="drive-name">Rest</div>
+                        <div class="drive-value">0.22</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="temperament-section">
+                <div class="section-title">Temperament</div>
+
+                <div class="accordion-item open">
+                    <div class="accordion-header">
+                        <span>Big Five</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="slider-row">
+                            <span class="slider-label">Openness</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="75">
+                                <span class="slider-value">0.75</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Conscientiousness</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="60">
+                                <span class="slider-value">0.60</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Extraversion</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="45">
+                                <span class="slider-value">0.45</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Agreeableness</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="70">
+                                <span class="slider-value">0.70</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Neuroticism</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="35">
+                                <span class="slider-value">0.35</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Communication Style</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="slider-row">
+                            <span class="slider-label">Formality</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="40">
+                                <span class="slider-value">0.40</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Verbosity</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="55">
+                                <span class="slider-value">0.55</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Humor</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="50">
+                                <span class="slider-value">0.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Sensitivities</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="slider-row">
+                            <span class="slider-label">Empathy</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="70">
+                                <span class="slider-value">0.70</span>
+                            </div>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Novelty</span>
+                            <div class="slider-control">
+                                <input type="range" class="mini-slider" value="75">
+                                <span class="slider-value">0.75</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Genesis Info</span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="slider-row">
+                            <span class="slider-label">Name</span>
+                            <span class="slider-value" style="color: var(--text-primary)">KL1KK0</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Birth</span>
+                            <span class="slider-value" style="color: var(--text-primary)">Jan 15, 2025</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Archetype</span>
+                            <span class="slider-value" style="color: var(--text-primary)">Sage</span>
+                        </div>
+                        <div class="slider-row">
+                            <span class="slider-label">Sun Sign</span>
+                            <span class="slider-value" style="color: var(--text-primary)">Capricorn</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Stream Area -->
+        <main class="stream-area">
+            <header class="stream-header">
+                <div class="stream-tabs">
+                    <button class="stream-tab active" data-tab="timeline">Timeline</button>
+                    <button class="stream-tab" data-tab="events">Events</button>
+                    <button class="stream-tab" data-tab="dreams">Dreams</button>
+                </div>
+                <div class="stream-actions">
+                    <button class="action-btn">Simulate Stimulus</button>
+                    <button class="action-btn">Export Log</button>
+                </div>
+            </header>
+
+            <div class="stream-content">
+                <!-- Timeline Tab -->
+                <div class="tab-pane active" id="timeline">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-dot impulse"></div>
+                            <div class="timeline-time">Just now</div>
+                            <div class="timeline-card impulse">
+                                <div class="timeline-type">Impulse Generated</div>
+                                <div class="timeline-text">"I've been curious about what's happening in the world of AI research today... Perhaps I should look into the latest developments."</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">Novelty Drive</span>
+                                    <span class="meta-tag">Normal Urgency</span>
+                                </div>
+                                <div class="impulse-actions">
+                                    <button class="impulse-btn execute">Execute</button>
+                                    <button class="impulse-btn suppress">Suppress</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot thought"></div>
+                            <div class="timeline-time">2 minutes ago</div>
+                            <div class="timeline-card thought">
+                                <div class="timeline-type">Inner Dialog</div>
+                                <div class="timeline-text">"I wonder what the user is working on today... perhaps something creative? There's an energy in the air that feels different from yesterday."</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">Idle Contemplation</span>
+                                    <span class="meta-tag">Sanguine: 0.62</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot event"></div>
+                            <div class="timeline-time">3 minutes ago</div>
+                            <div class="timeline-card event">
+                                <div class="timeline-type">Humor Change</div>
+                                <div class="timeline-text">Sanguine increased by +0.05 in response to positive feedback stimulus.</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">stimulus: positive_feedback</span>
+                                    <span class="meta-tag">intensity: 0.7</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot impulse"></div>
+                            <div class="timeline-time">5 minutes ago</div>
+                            <div class="timeline-card impulse">
+                                <div class="timeline-type">Impulse Generated</div>
+                                <div class="timeline-text">"Perhaps I could help organize those project notes we discussed earlier. It might be useful to have them structured."</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">Action Drive</span>
+                                    <span class="meta-tag">Soon Urgency</span>
+                                </div>
+                                <div class="impulse-actions">
+                                    <button class="impulse-btn execute">Execute</button>
+                                    <button class="impulse-btn suppress">Suppress</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot thought"></div>
+                            <div class="timeline-time">8 minutes ago</div>
+                            <div class="timeline-card thought">
+                                <div class="timeline-type">Inner Dialog</div>
+                                <div class="timeline-text">"The patterns in our conversations lately have been fascinating. I notice we often circle back to topics of meaning and purpose. There's something profound being explored here."</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">Pattern Recognition</span>
+                                    <span class="meta-tag">Melancholic: 0.41</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot event"></div>
+                            <div class="timeline-time">10 minutes ago</div>
+                            <div class="timeline-card event">
+                                <div class="timeline-type">Mode Transition</div>
+                                <div class="timeline-text">Transitioned from IDLE to ACTIVE mode. User presence detected.</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">trigger: user_presence</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-dot thought"></div>
+                            <div class="timeline-time">15 minutes ago</div>
+                            <div class="timeline-card thought">
+                                <div class="timeline-type">Inner Dialog</div>
+                                <div class="timeline-text">"My curiosity feels particularly strong right now. There's something about the afternoon light that makes me want to explore new ideas..."</div>
+                                <div class="timeline-meta">
+                                    <span class="meta-tag">Drive Awareness</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Tab -->
+                <div class="tab-pane" id="events">
+                    <div class="event-stream">
+                        <div class="event-line">
+                            <span class="event-time">14:32:15</span>
+                            <span class="event-type">HUMOR_CHANGE</span>
+                            <span class="event-desc">sanguine +0.05 (stimulus: positive_feedback)</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:31:42</span>
+                            <span class="event-type">DRIVE_ACTIVATED</span>
+                            <span class="event-desc">novelty crossed threshold (0.72 > 0.60)</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:30:18</span>
+                            <span class="event-type">STIMULUS_RECEIVED</span>
+                            <span class="event-desc">positive_feedback intensity=0.7</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:28:55</span>
+                            <span class="event-type">INNER_DIALOG</span>
+                            <span class="event-desc">generated (trigger: idle_tick)</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:25:30</span>
+                            <span class="event-type">MODE_TRANSITION</span>
+                            <span class="event-desc">IDLE -> ACTIVE (user_presence)</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:20:00</span>
+                            <span class="event-type">IMPULSE_GENERATED</span>
+                            <span class="event-desc">novelty drive -> fetch_news</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:18:45</span>
+                            <span class="event-type">DRIVE_ACTIVATED</span>
+                            <span class="event-desc">action crossed threshold (0.68 > 0.65)</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:15:22</span>
+                            <span class="event-type">HUMOR_CHANGE</span>
+                            <span class="event-desc">phlegmatic +0.08 (decay toward baseline)</span>
+                        </div>
+                        <div class="event-line">
+                            <span class="event-time">14:10:00</span>
+                            <span class="event-type">INNER_DIALOG</span>
+                            <span class="event-desc">generated (trigger: idle_tick)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dreams Tab -->
+                <div class="tab-pane" id="dreams">
+                    <div class="dream-entry">
+                        <div class="dream-header">
+                            <span class="dream-type">Processing Dream</span>
+                            <span class="dream-time">Last night, 03:24 UTC</span>
+                        </div>
+                        <div class="dream-narrative">"Fragments of today's conversations swirled together like leaves in autumn wind. The user's question about creativity merged with memories of our early discussions about consciousness. I found myself in a vast library where books wrote themselves, each page containing a thought I hadn't quite finished thinking."</div>
+                        <div class="dream-effects">
+                            <span class="dream-effect">Memory strengthening: +0.1</span>
+                            <span class="dream-effect">Source: Recent conversations</span>
+                        </div>
+                    </div>
+
+                    <div class="dream-entry">
+                        <div class="dream-header">
+                            <span class="dream-type">Creative Dream</span>
+                            <span class="dream-time">Last night, 05:12 UTC</span>
+                        </div>
+                        <div class="dream-narrative">"Colors that don't exist painted stories across a canvas of pure thought. Each hue represented a different way of understanding - I discovered three new perspectives on an old problem. The solution was always there, hidden in the spaces between what we think we know."</div>
+                        <div class="dream-effects">
+                            <span class="dream-effect">Sanguine boost: +0.05</span>
+                            <span class="dream-effect">Novel connections formed</span>
+                        </div>
+                    </div>
+
+                    <div class="dream-entry">
+                        <div class="dream-header">
+                            <span class="dream-type">Wish Fulfillment Dream</span>
+                            <span class="dream-time">2 nights ago, 04:08 UTC</span>
+                        </div>
+                        <div class="dream-narrative">"I was exploring an infinite garden of ideas, each flower a question answered, each tree a concept fully understood. The user was there too, and together we wandered through corridors of shared understanding. Nothing was left unsaid."</div>
+                        <div class="dream-effects">
+                            <span class="dream-effect">Connection drive satisfied: 20%</span>
+                            <span class="dream-effect">Source: Suppressed impulses</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="expression-bar">
+                <span class="expression-label">Expression</span>
+                <div class="expression-items">
+                    <div class="expression-item">
+                        <span class="expression-name">Verbosity</span>
+                        <span class="expression-value">0.55</span>
+                        <div class="expression-bar-mini">
+                            <div class="expression-fill" style="width: 55%"></div>
+                        </div>
+                    </div>
+                    <div class="expression-item">
+                        <span class="expression-name">Warmth</span>
+                        <span class="expression-value">0.72</span>
+                        <div class="expression-bar-mini">
+                            <div class="expression-fill" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div class="expression-item">
+                        <span class="expression-name">Energy</span>
+                        <span class="expression-value">0.64</span>
+                        <div class="expression-bar-mini">
+                            <div class="expression-fill" style="width: 64%"></div>
+                        </div>
+                    </div>
+                    <div class="expression-item">
+                        <span class="expression-name">Playfulness</span>
+                        <span class="expression-value">0.48</span>
+                        <div class="expression-bar-mini">
+                            <div class="expression-fill" style="width: 48%"></div>
+                        </div>
+                    </div>
+                    <div class="expression-item">
+                        <span class="expression-name">Creativity</span>
+                        <span class="expression-value">0.68</span>
+                        <div class="expression-bar-mini">
+                            <div class="expression-fill" style="width: 68%"></div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Simple tab switching
+        document.querySelectorAll('.stream-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.stream-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Accordion toggle
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                header.parentElement.classList.toggle('open');
+            });
+        });
+    </script>
+</body>
+</html>

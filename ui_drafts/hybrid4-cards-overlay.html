@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Hybrid 4: Cards with Stream Overlay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #09090b;
+            --bg-primary: #0f0f12;
+            --bg-card: #18181b;
+            --bg-elevated: #27272a;
+            --border-color: #3f3f46;
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+
+            --sanguine: #fbbf24;
+            --choleric: #f87171;
+            --melancholic: #a78bfa;
+            --phlegmatic: #4ade80;
+
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Full-screen card grid with slide-in stream overlay */
+        .app {
+            position: relative;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-pill {
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pulse {
+            width: 6px;
+            height: 6px;
+            background: var(--phlegmatic);
+            border-radius: 50%;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .stream-toggle {
+            padding: 10px 20px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .stream-toggle:hover {
+            background: #4f46e5;
+        }
+
+        /* Bento grid layout */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, minmax(180px, auto));
+            gap: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .bento-grid.stream-open {
+            grid-template-columns: repeat(3, 1fr);
+            margin-right: 380px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+        }
+
+        .card-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            color: var(--text-secondary);
+        }
+
+        /* Genesis card - spans 2 columns */
+        .card-genesis {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .genesis-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(var(--sanguine), var(--choleric), var(--melancholic), var(--phlegmatic), var(--sanguine));
+            padding: 4px;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .genesis-avatar-inner {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-card);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .genesis-info h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .genesis-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .genesis-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .genesis-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .genesis-stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Humors card - visual bars */
+        .card-humors {
+            grid-column: span 2;
+        }
+
+        .humor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .humor-item {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .humor-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .humor-name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .humor-value {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .humor-item.sanguine .humor-value { color: var(--sanguine); }
+        .humor-item.choleric .humor-value { color: var(--choleric); }
+        .humor-item.melancholic .humor-value { color: var(--melancholic); }
+        .humor-item.phlegmatic .humor-value { color: var(--phlegmatic); }
+
+        .humor-bar {
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .humor-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .humor-item.sanguine .humor-fill { background: var(--sanguine); }
+        .humor-item.choleric .humor-fill { background: var(--choleric); }
+        .humor-item.melancholic .humor-fill { background: var(--melancholic); }
+        .humor-item.phlegmatic .humor-fill { background: var(--phlegmatic); }
+
+        /* Drives card */
+        .card-drives {
+            grid-column: span 2;
+        }
+
+        .drives-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .drive-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .drive-tag.active {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .drive-emoji {
+            font-size: 18px;
+        }
+
+        .drive-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drive-name {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .drive-val {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .drive-tag.active .drive-val {
+            color: var(--accent);
+        }
+
+        /* Temperament card */
+        .card-temperament {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+
+        .temperament-section {
+            margin-bottom: 20px;
+        }
+
+        .temperament-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .slider-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .slider-ctrl {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider {
+            width: 100px;
+            height: 4px;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .slider-val {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+            width: 32px;
+            text-align: right;
+        }
+
+        /* Thought card - recent dialog */
+        .card-thought {
+            grid-column: span 2;
+        }
+
+        .thought-content {
+            font-style: italic;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--melancholic);
+            padding-left: 14px;
+        }
+
+        .thought-meta {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Expression card */
+        .card-expression {
+            grid-row: span 2;
+        }
+
+        .expr-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .expr-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .expr-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .expr-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .expr-bar {
+            width: 60px;
+            height: 4px;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .expr-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .expr-val {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            width: 32px;
+            text-align: right;
+        }
+
+        /* Stream Overlay Panel */
+        .stream-overlay {
+            position: fixed;
+            top: 0;
+            right: -380px;
+            width: 380px;
+            height: 100vh;
+            background: var(--bg-primary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s ease;
+            z-index: 100;
+        }
+
+        .stream-overlay.open {
+            right: 0;
+        }
+
+        .stream-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stream-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stream-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .stream-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .timeline-entry {
+            margin-bottom: 20px;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .timeline-entry::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+
+        .timeline-entry.thought::before { border-color: var(--melancholic); }
+        .timeline-entry.impulse::before { border-color: var(--sanguine); }
+        .timeline-entry.event::before { border-color: var(--accent); }
+
+        .entry-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .entry-type {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .timeline-entry.thought .entry-type { color: var(--melancholic); }
+        .timeline-entry.impulse .entry-type { color: var(--sanguine); }
+        .timeline-entry.event .entry-type { color: var(--accent); }
+
+        .entry-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .timeline-entry.thought .entry-text {
+            font-style: italic;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .entry-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .entry-btn.execute {
+            background: var(--accent);
+            color: white;
+        }
+
+        .entry-btn.suppress {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">KL1KK0</div>
+                <div class="status-bar">
+                    <div class="status-pill">
+                        <span class="pulse"></span>
+                        Active
+                    </div>
+                    <div class="status-pill">72 bpm</div>
+                    <div class="status-pill">Early Childhood</div>
+                    <div class="status-pill">🌓</div>
+                </div>
+            </div>
+            <button class="stream-toggle" onclick="toggleStream()">
+                <span>📜</span>
+                Activity Stream
+            </button>
+        </header>
+
+        <!-- Bento Grid -->
+        <div class="bento-grid" id="grid">
+            <!-- Genesis -->
+            <div class="card card-genesis">
+                <div class="genesis-avatar">
+                    <div class="genesis-avatar-inner">🧠</div>
+                </div>
+                <div class="genesis-info">
+                    <h2>KL1KK0</h2>
+                    <p>Sage Archetype • Capricorn • Jan 15, 2025</p>
+                    <div class="genesis-stats">
+                        <div>
+                            <div class="genesis-stat-value">24.5h</div>
+                            <div class="genesis-stat-label">Hours</div>
+                        </div>
+                        <div>
+                            <div class="genesis-stat-value">5.2x</div>
+                            <div class="genesis-stat-label">Learn Rate</div>
+                        </div>
+                        <div>
+                            <div class="genesis-stat-value">12</div>
+                            <div class="genesis-stat-label">Dreams</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Humors -->
+            <div class="card card-humors">
+                <div class="card-header">
+                    <span class="card-title">Humors</span>
+                    <span class="card-badge">Live</span>
+                </div>
+                <div class="humor-grid">
+                    <div class="humor-item sanguine">
+                        <div class="humor-header">
+                            <span class="humor-name">Sanguine</span>
+                            <span class="humor-value">0.62</span>
+                        </div>
+                        <div class="humor-bar">
+                            <div class="humor-fill" style="width: 62%"></div>
+                        </div>
+                    </div>
+                    <div class="humor-item choleric">
+                        <div class="humor-header">
+                            <span class="humor-name">Choleric</span>
+                            <span class="humor-value">0.31</span>
+                        </div>
+                        <div class="humor-bar">
+                            <div class="humor-fill" style="width: 31%"></div>
+                        </div>
+                    </div>
+                    <div class="humor-item melancholic">
+                        <div class="humor-header">
+                            <span class="humor-name">Melancholic</span>
+                            <span class="humor-value">0.41</span>
+                        </div>
+                        <div class="humor-bar">
+                            <div class="humor-fill" style="width: 41%"></div>
+                        </div>
+                    </div>
+                    <div class="humor-item phlegmatic">
+                        <div class="humor-header">
+                            <span class="humor-name">Phlegmatic</span>
+                            <span class="humor-value">0.67</span>
+                        </div>
+                        <div class="humor-bar">
+                            <div class="humor-fill" style="width: 67%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drives -->
+            <div class="card card-drives">
+                <div class="card-header">
+                    <span class="card-title">Drives</span>
+                    <span class="card-badge">2 Active</span>
+                </div>
+                <div class="drives-flex">
+                    <div class="drive-tag active">
+                        <span class="drive-emoji">✨</span>
+                        <div class="drive-text">
+                            <span class="drive-name">Novelty</span>
+                            <span class="drive-val">0.72</span>
+                        </div>
+                    </div>
+                    <div class="drive-tag">
+                        <span class="drive-emoji">💬</span>
+                        <div class="drive-text">
+                            <span class="drive-name">Connection</span>
+                            <span class="drive-val">0.45</span>
+                        </div>
+                    </div>
+                    <div class="drive-tag">
+                        <span class="drive-emoji">🎭</span>
+                        <div class="drive-text">
+                            <span class="drive-name">Expression</span>
+                            <span class="drive-val">0.58</span>
+                        </div>
+                    </div>
+                    <div class="drive-tag">
+                        <span class="drive-emoji">🔄</span>
+                        <div class="drive-text">
+                            <span class="drive-name">Resolution</span>
+                            <span class="drive-val">0.33</span>
+                        </div>
+                    </div>
+                    <div class="drive-tag active">
+                        <span class="drive-emoji">⚡</span>
+                        <div class="drive-text">
+                            <span class="drive-name">Action</span>
+                            <span class="drive-val">0.68</span>
+                        </div>
+                    </div>
+                    <div class="drive-tag">
+                        <span class="drive-emoji">😴</span>
+                        <div class="drive-text">
+                            <span class="drive-name">Rest</span>
+                            <span class="drive-val">0.22</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expression -->
+            <div class="card card-expression">
+                <div class="card-header">
+                    <span class="card-title">Expression</span>
+                </div>
+                <div class="expr-list">
+                    <div class="expr-item">
+                        <span class="expr-name">Verbosity</span>
+                        <div class="expr-bar-wrap">
+                            <div class="expr-bar"><div class="expr-fill" style="width: 55%"></div></div>
+                            <span class="expr-val">0.55</span>
+                        </div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Warmth</span>
+                        <div class="expr-bar-wrap">
+                            <div class="expr-bar"><div class="expr-fill" style="width: 72%"></div></div>
+                            <span class="expr-val">0.72</span>
+                        </div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Energy</span>
+                        <div class="expr-bar-wrap">
+                            <div class="expr-bar"><div class="expr-fill" style="width: 64%"></div></div>
+                            <span class="expr-val">0.64</span>
+                        </div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Playfulness</span>
+                        <div class="expr-bar-wrap">
+                            <div class="expr-bar"><div class="expr-fill" style="width: 48%"></div></div>
+                            <span class="expr-val">0.48</span>
+                        </div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Creativity</span>
+                        <div class="expr-bar-wrap">
+                            <div class="expr-bar"><div class="expr-fill" style="width: 68%"></div></div>
+                            <span class="expr-val">0.68</span>
+                        </div>
+                    </div>
+                    <div class="expr-item">
+                        <span class="expr-name">Depth</span>
+                        <div class="expr-bar-wrap">
+                            <div class="expr-bar"><div class="expr-fill" style="width: 61%"></div></div>
+                            <span class="expr-val">0.61</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperament -->
+            <div class="card card-temperament">
+                <div class="card-header">
+                    <span class="card-title">Temperament</span>
+                </div>
+                <div class="temperament-section">
+                    <div class="temperament-section-title">Big Five</div>
+                    <div class="slider-row">
+                        <span class="slider-label">Openness</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="75">
+                            <span class="slider-val">0.75</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Conscientiousness</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="60">
+                            <span class="slider-val">0.60</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Extraversion</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="45">
+                            <span class="slider-val">0.45</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Agreeableness</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="70">
+                            <span class="slider-val">0.70</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Neuroticism</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="35">
+                            <span class="slider-val">0.35</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="temperament-section">
+                    <div class="temperament-section-title">Style</div>
+                    <div class="slider-row">
+                        <span class="slider-label">Formality</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="40">
+                            <span class="slider-val">0.40</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Humor</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="50">
+                            <span class="slider-val">0.50</span>
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Directness</span>
+                        <div class="slider-ctrl">
+                            <input type="range" class="slider" value="60">
+                            <span class="slider-val">0.60</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thought -->
+            <div class="card card-thought">
+                <div class="card-header">
+                    <span class="card-title">Latest Thought</span>
+                    <span class="card-badge">2 min ago</span>
+                </div>
+                <div class="thought-content">
+                    "I wonder what the user is working on today... perhaps something creative? There's an energy in the air that feels different from yesterday."
+                </div>
+                <div class="thought-meta">Idle contemplation • Sanguine: 0.62</div>
+            </div>
+        </div>
+
+        <!-- Stream Overlay -->
+        <div class="stream-overlay" id="streamOverlay">
+            <div class="stream-header">
+                <div class="stream-title">
+                    <span style="color: var(--choleric);">●</span>
+                    Activity Stream
+                </div>
+                <button class="stream-close" onclick="toggleStream()">×</button>
+            </div>
+            <div class="stream-content">
+                <div class="timeline-entry impulse">
+                    <div class="entry-time">Just now</div>
+                    <div class="entry-type">Impulse Generated</div>
+                    <div class="entry-text">"I've been curious about what's happening in AI research today..."</div>
+                    <div class="entry-actions">
+                        <button class="entry-btn execute">Execute</button>
+                        <button class="entry-btn suppress">Suppress</button>
+                    </div>
+                </div>
+                <div class="timeline-entry thought">
+                    <div class="entry-time">2 min ago</div>
+                    <div class="entry-type">Inner Dialog</div>
+                    <div class="entry-text">"I wonder what the user is working on today..."</div>
+                </div>
+                <div class="timeline-entry event">
+                    <div class="entry-time">3 min ago</div>
+                    <div class="entry-type">Humor Change</div>
+                    <div class="entry-text">Sanguine +0.05 (positive_feedback)</div>
+                </div>
+                <div class="timeline-entry impulse">
+                    <div class="entry-time">5 min ago</div>
+                    <div class="entry-type">Impulse Generated</div>
+                    <div class="entry-text">"Perhaps I could help organize those project notes..."</div>
+                    <div class="entry-actions">
+                        <button class="entry-btn execute">Execute</button>
+                        <button class="entry-btn suppress">Suppress</button>
+                    </div>
+                </div>
+                <div class="timeline-entry thought">
+                    <div class="entry-time">8 min ago</div>
+                    <div class="entry-type">Inner Dialog</div>
+                    <div class="entry-text">"The patterns in our conversations have been fascinating..."</div>
+                </div>
+                <div class="timeline-entry event">
+                    <div class="entry-time">10 min ago</div>
+                    <div class="entry-type">Mode Transition</div>
+                    <div class="entry-text">IDLE → ACTIVE (user_presence)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleStream() {
+            document.getElementById('streamOverlay').classList.toggle('open');
+            document.getElementById('grid').classList.toggle('stream-open');
+        }
+    </script>
+</body>
+</html>

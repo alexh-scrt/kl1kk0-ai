@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Wellness V4A: Slide-in Panels</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0a0b0e;
+            --bg-primary: #0f1114;
+            --bg-card: #161920;
+            --bg-elevated: #1e222a;
+            --border-color: #2c313a;
+            --text-primary: #f0f2f5;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+
+            --sanguine: #f59e0b;
+            --choleric: #ef4444;
+            --melancholic: #8b5cf6;
+            --phlegmatic: #10b981;
+
+            --accent: #3b82f6;
+            --wellness-green: #22c55e;
+            --wellness-yellow: #eab308;
+            --wellness-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .app {
+            padding: 20px;
+            max-width: 1700px;
+            margin: 0 auto;
+        }
+
+        /* Command Bar */
+        .command-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .command-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .wellness-score-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+        }
+
+        .wellness-ring-mini {
+            position: relative;
+            width: 40px;
+            height: 40px;
+        }
+
+        .wellness-ring-mini svg { transform: rotate(-90deg); }
+        .wellness-ring-bg { fill: none; stroke: var(--bg-deep); stroke-width: 4; }
+        .wellness-ring-fill { fill: none; stroke-width: 4; stroke-linecap: round; }
+
+        .wellness-value-mini {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .wellness-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .wellness-label span {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .command-center {
+            display: flex;
+            gap: 12px;
+        }
+
+        .status-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.green { background: var(--wellness-green); box-shadow: 0 0 8px var(--wellness-green); }
+        .status-dot.yellow { background: var(--wellness-yellow); }
+
+        .command-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .panel-toggle {
+            padding: 8px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .panel-toggle:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .panel-toggle.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .time-display { text-align: right; }
+        .time-main { font-size: 20px; font-weight: 600; }
+        .time-date { font-size: 11px; color: var(--text-muted); }
+
+        /* Main Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr 280px;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard.panel-open {
+            grid-template-columns: 300px 1fr 280px;
+            margin-right: 340px;
+        }
+
+        /* Left Column */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .primary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+        }
+
+        .card-badge {
+            font-size: 9px;
+            padding: 4px 8px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            color: var(--text-secondary);
+        }
+
+        .card-badge.live {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--wellness-green);
+        }
+
+        /* Wellness Card */
+        .wellness-main { text-align: center; }
+
+        .wellness-circle {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 16px;
+        }
+
+        .wellness-circle svg { transform: rotate(-90deg); }
+        .wellness-bg { fill: none; stroke: var(--bg-elevated); stroke-width: 10; }
+        .wellness-fill { fill: none; stroke-width: 10; stroke-linecap: round; }
+
+        .wellness-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .wellness-number { font-size: 42px; font-weight: 700; line-height: 1; }
+        .wellness-unit { font-size: 11px; color: var(--text-muted); }
+
+        .wellness-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .breakdown-item {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .breakdown-value { font-size: 14px; font-weight: 600; }
+        .breakdown-label { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Mood Card */
+        .mood-visual {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mood-emoji { font-size: 42px; }
+
+        .mood-info { flex: 1; }
+        .mood-state { font-size: 16px; font-weight: 600; color: var(--melancholic); margin-bottom: 4px; }
+
+        .mood-metrics { display: flex; flex-direction: column; gap: 4px; }
+
+        .mood-metric {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+        }
+
+        .mood-metric-label { color: var(--text-muted); }
+        .mood-metric-value { font-weight: 500; }
+
+        /* Stress Card */
+        .stress-visual {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .stress-gauge {
+            position: relative;
+            width: 70px;
+            height: 70px;
+        }
+
+        .stress-gauge svg { transform: rotate(135deg); }
+        .stress-gauge-bg { fill: none; stroke: var(--bg-elevated); stroke-width: 7; }
+        .stress-gauge-fill { fill: none; stroke-width: 7; stroke-linecap: round; }
+
+        .stress-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stress-info { flex: 1; }
+        .stress-level { font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+
+        .stress-factors { display: flex; flex-wrap: wrap; gap: 4px; }
+
+        .stress-factor {
+            font-size: 9px;
+            padding: 3px 8px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+
+        /* Temperament Card - NEW */
+        .temperament-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .temperament-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .temperament-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .temperament-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .temperament-value {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .temperament-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .temperament-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .temperament-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .temperament-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Openness - Blue */
+        .temperament-slider.openness {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #3b82f6 100%);
+        }
+        .temperament-slider.openness::-webkit-slider-thumb {
+            background: #3b82f6;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.4);
+        }
+        .temperament-slider.openness::-moz-range-thumb {
+            background: #3b82f6;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.4);
+        }
+        .temperament-value.openness { color: #3b82f6; }
+
+        /* Conscientiousness - Green */
+        .temperament-slider.conscientiousness {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #10b981 100%);
+        }
+        .temperament-slider.conscientiousness::-webkit-slider-thumb {
+            background: #10b981;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+        }
+        .temperament-slider.conscientiousness::-moz-range-thumb {
+            background: #10b981;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+        }
+        .temperament-value.conscientiousness { color: #10b981; }
+
+        /* Extraversion - Orange */
+        .temperament-slider.extraversion {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #f59e0b 100%);
+        }
+        .temperament-slider.extraversion::-webkit-slider-thumb {
+            background: #f59e0b;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+        }
+        .temperament-slider.extraversion::-moz-range-thumb {
+            background: #f59e0b;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+        }
+        .temperament-value.extraversion { color: #f59e0b; }
+
+        /* Agreeableness - Purple */
+        .temperament-slider.agreeableness {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #8b5cf6 100%);
+        }
+        .temperament-slider.agreeableness::-webkit-slider-thumb {
+            background: #8b5cf6;
+            box-shadow: 0 2px 6px rgba(139, 92, 246, 0.4);
+        }
+        .temperament-slider.agreeableness::-moz-range-thumb {
+            background: #8b5cf6;
+            box-shadow: 0 2px 6px rgba(139, 92, 246, 0.4);
+        }
+        .temperament-value.agreeableness { color: #8b5cf6; }
+
+        /* Neuroticism - Pink */
+        .temperament-slider.neuroticism {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #ec4899 100%);
+        }
+        .temperament-slider.neuroticism::-webkit-slider-thumb {
+            background: #ec4899;
+            box-shadow: 0 2px 6px rgba(236, 72, 153, 0.4);
+        }
+        .temperament-slider.neuroticism::-moz-range-thumb {
+            background: #ec4899;
+            box-shadow: 0 2px 6px rgba(236, 72, 153, 0.4);
+        }
+        .temperament-value.neuroticism { color: #ec4899; }
+
+        /* Style Settings Card - NEW */
+        .style-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .style-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .style-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .style-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .style-value {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .style-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .style-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .style-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .style-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        .style-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2px;
+        }
+
+        .style-label-hint {
+            font-size: 8px;
+            color: var(--text-muted);
+        }
+
+        /* Formality - Cyan */
+        .style-slider.formality {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #06b6d4 100%);
+        }
+        .style-slider.formality::-webkit-slider-thumb {
+            background: #06b6d4;
+            box-shadow: 0 2px 6px rgba(6, 182, 212, 0.4);
+        }
+        .style-slider.formality::-moz-range-thumb {
+            background: #06b6d4;
+            box-shadow: 0 2px 6px rgba(6, 182, 212, 0.4);
+        }
+        .style-value.formality { color: #06b6d4; }
+
+        /* Humor - Amber */
+        .style-slider.humor {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #f59e0b 100%);
+        }
+        .style-slider.humor::-webkit-slider-thumb {
+            background: #f59e0b;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+        }
+        .style-slider.humor::-moz-range-thumb {
+            background: #f59e0b;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+        }
+        .style-value.humor { color: #f59e0b; }
+
+        /* Directness - Rose */
+        .style-slider.directness {
+            background: linear-gradient(90deg, var(--bg-elevated) 0%, #f43f5e 100%);
+        }
+        .style-slider.directness::-webkit-slider-thumb {
+            background: #f43f5e;
+            box-shadow: 0 2px 6px rgba(244, 63, 94, 0.4);
+        }
+        .style-slider.directness::-moz-range-thumb {
+            background: #f43f5e;
+            box-shadow: 0 2px 6px rgba(244, 63, 94, 0.4);
+        }
+        .style-value.directness { color: #f43f5e; }
+
+        /* Center Column */
+        .center-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: minmax(130px, auto);
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .card:hover { border-color: var(--accent); }
+
+        /* Hormone Panel */
+        .card-hormones { grid-column: span 3; }
+
+        .hormone-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .hormone-cell {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .hormone-icon { font-size: 18px; margin-bottom: 6px; }
+
+        .hormone-bar {
+            height: 45px;
+            width: 10px;
+            margin: 0 auto 6px;
+            background: var(--bg-deep);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hormone-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-radius: 5px;
+        }
+
+        .hormone-name { font-size: 8px; color: var(--text-muted); margin-bottom: 2px; }
+        .hormone-value { font-size: 11px; font-weight: 600; }
+
+        .hormone-cell:nth-child(1) .hormone-fill { background: linear-gradient(to top, #ef4444, #fca5a5); }
+        .hormone-cell:nth-child(2) .hormone-fill { background: linear-gradient(to top, #f59e0b, #fcd34d); }
+        .hormone-cell:nth-child(3) .hormone-fill { background: linear-gradient(to top, #10b981, #6ee7b7); }
+        .hormone-cell:nth-child(4) .hormone-fill { background: linear-gradient(to top, #8b5cf6, #c4b5fd); }
+        .hormone-cell:nth-child(5) .hormone-fill { background: linear-gradient(to top, #ec4899, #f9a8d4); }
+        .hormone-cell:nth-child(6) .hormone-fill { background: linear-gradient(to top, #06b6d4, #67e8f9); }
+
+        .hormone-cell:nth-child(1) .hormone-value { color: #ef4444; }
+        .hormone-cell:nth-child(2) .hormone-value { color: #f59e0b; }
+        .hormone-cell:nth-child(3) .hormone-value { color: #10b981; }
+        .hormone-cell:nth-child(4) .hormone-value { color: #8b5cf6; }
+        .hormone-cell:nth-child(5) .hormone-value { color: #ec4899; }
+        .hormone-cell:nth-child(6) .hormone-value { color: #06b6d4; }
+
+        /* Circadian */
+        .card-circadian { grid-column: span 2; }
+
+        .circadian-bar {
+            height: 50px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .circadian-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg,
+                rgba(139, 92, 246, 0.4) 0%,
+                rgba(251, 191, 36, 0.5) 25%,
+                rgba(16, 185, 129, 0.5) 45%,
+                rgba(59, 130, 246, 0.5) 60%,
+                rgba(139, 92, 246, 0.4) 80%,
+                rgba(30, 41, 59, 0.5) 100%
+            );
+        }
+
+        .circadian-marker {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            width: 3px;
+            background: white;
+            border-radius: 2px;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+        }
+
+        .circadian-phase {
+            position: absolute;
+            bottom: 6px;
+            right: 10px;
+            font-size: 9px;
+            padding: 3px 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 5px;
+        }
+
+        .circadian-times {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* Humors */
+        .humors-visual {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .humor-col { text-align: center; }
+
+        .humor-dial {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .humor-dial.sanguine { background: rgba(245, 158, 11, 0.2); color: var(--sanguine); border: 2px solid var(--sanguine); }
+        .humor-dial.choleric { background: rgba(239, 68, 68, 0.2); color: var(--choleric); border: 2px solid var(--choleric); }
+        .humor-dial.melancholic { background: rgba(139, 92, 246, 0.2); color: var(--melancholic); border: 2px solid var(--melancholic); }
+        .humor-dial.phlegmatic { background: rgba(16, 185, 129, 0.2); color: var(--phlegmatic); border: 2px solid var(--phlegmatic); }
+
+        .humor-label { font-size: 8px; color: var(--text-muted); }
+
+        /* Natal */
+        .natal-list { display: flex; flex-direction: column; gap: 6px; }
+
+        .natal-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+        }
+
+        .natal-symbol { font-size: 14px; width: 20px; text-align: center; }
+        .natal-name { flex: 1; font-size: 10px; }
+
+        .natal-status {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .natal-status.retrograde { background: rgba(239, 68, 68, 0.15); color: var(--choleric); }
+        .natal-status.direct { background: rgba(16, 185, 129, 0.15); color: var(--phlegmatic); }
+        .natal-status.waxing { background: rgba(245, 158, 11, 0.15); color: var(--sanguine); }
+
+        /* Vitals */
+        .vitals-row { display: flex; gap: 8px; }
+
+        .vital-mini {
+            flex: 1;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .vital-icon { font-size: 16px; margin-bottom: 3px; }
+        .vital-value { font-size: 14px; font-weight: 600; }
+        .vital-label { font-size: 8px; color: var(--text-muted); }
+
+        /* Energy, Sleep, Focus */
+        .energy-display { display: flex; align-items: center; gap: 12px; }
+
+        .energy-bar-vertical {
+            width: 24px;
+            height: 70px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--accent), #60a5fa);
+            border-radius: 12px;
+        }
+
+        .energy-info { flex: 1; }
+        .energy-percent { font-size: 24px; font-weight: 700; color: var(--accent); }
+
+        .energy-breakdown { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+
+        .energy-type { display: flex; justify-content: space-between; font-size: 9px; }
+        .energy-type-label { color: var(--text-muted); }
+        .energy-type-value { font-weight: 500; }
+
+        .sleep-display, .focus-display { text-align: center; }
+
+        .sleep-score-ring {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 8px;
+        }
+
+        .sleep-score-ring svg { transform: rotate(-90deg); }
+        .sleep-bg { fill: none; stroke: var(--bg-elevated); stroke-width: 5; }
+        .sleep-fill { fill: none; stroke: var(--melancholic); stroke-width: 5; stroke-linecap: round; }
+
+        .sleep-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--melancholic);
+        }
+
+        .sleep-meta { font-size: 10px; color: var(--text-secondary); }
+
+        .focus-icon { font-size: 24px; margin-bottom: 4px; }
+        .focus-value { font-size: 22px; font-weight: 700; color: var(--wellness-green); }
+        .focus-hint { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+
+        /* Right Column */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Alerts */
+        .alerts-list { display: flex; flex-direction: column; gap: 6px; }
+
+        .alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+
+        .alert-item.warning { border-color: var(--wellness-yellow); }
+        .alert-item.info { border-color: var(--accent); }
+        .alert-item.success { border-color: var(--wellness-green); }
+
+        .alert-icon { font-size: 14px; }
+        .alert-content { flex: 1; }
+        .alert-title { font-size: 10px; font-weight: 500; margin-bottom: 1px; }
+        .alert-desc { font-size: 9px; color: var(--text-muted); }
+
+        /* Recommendations */
+        .recommendation-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .rec-item {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+        }
+
+        .rec-icon { font-size: 18px; }
+        .rec-content { flex: 1; }
+        .rec-action { font-size: 11px; font-weight: 500; margin-bottom: 1px; }
+        .rec-reason { font-size: 9px; color: var(--text-muted); }
+        .rec-timing { font-size: 8px; color: var(--accent); margin-top: 2px; }
+
+        /* Timeline */
+        .timeline-list { display: flex; flex-direction: column; gap: 0; }
+
+        .timeline-item {
+            display: flex;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .timeline-item:last-child { border-bottom: none; }
+
+        .timeline-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 4px;
+        }
+
+        .timeline-dot.mood { background: var(--melancholic); }
+        .timeline-dot.hormone { background: var(--sanguine); }
+        .timeline-dot.activity { background: var(--phlegmatic); }
+        .timeline-dot.natal { background: var(--accent); }
+
+        .timeline-content { flex: 1; }
+        .timeline-event { font-size: 10px; margin-bottom: 1px; }
+        .timeline-time { font-size: 8px; color: var(--text-muted); }
+
+        /* Slide-in Panel - NEW */
+        .slide-panel {
+            position: fixed;
+            top: 0;
+            right: -360px;
+            width: 360px;
+            height: 100vh;
+            background: var(--bg-primary);
+            border-left: 1px solid var(--border-color);
+            z-index: 100;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-panel.open {
+            right: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .panel-tab {
+            padding: 8px 16px;
+            background: var(--bg-elevated);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .panel-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .panel-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .panel-section {
+            display: none;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        /* Inner Dialog Content */
+        .dialog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dialog-item {
+            padding: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .dialog-thought {
+            font-size: 13px;
+            font-style: italic;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .dialog-thought::before {
+            content: '"';
+            color: var(--melancholic);
+        }
+
+        .dialog-thought::after {
+            content: '"';
+            color: var(--melancholic);
+        }
+
+        .dialog-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .dialog-type {
+            padding: 2px 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+        }
+
+        /* Logs Content */
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .log-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            align-items: flex-start;
+        }
+
+        .log-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .log-content { flex: 1; }
+        .log-event { font-size: 11px; margin-bottom: 2px; }
+        .log-details { font-size: 9px; color: var(--text-muted); }
+        .log-time { font-size: 9px; color: var(--text-muted); margin-top: 4px; }
+
+        .log-item.system .log-icon { background: rgba(59, 130, 246, 0.2); }
+        .log-item.mood .log-icon { background: rgba(139, 92, 246, 0.2); }
+        .log-item.hormone .log-icon { background: rgba(245, 158, 11, 0.2); }
+        .log-item.impulse .log-icon { background: rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Command Bar -->
+        <header class="command-bar">
+            <div class="command-left">
+                <div class="logo">KL1KK0</div>
+                <div class="wellness-score-mini">
+                    <div class="wellness-ring-mini">
+                        <svg width="40" height="40" viewBox="0 0 40 40">
+                            <circle class="wellness-ring-bg" cx="20" cy="20" r="16"/>
+                            <circle class="wellness-ring-fill" cx="20" cy="20" r="16"
+                                stroke="#22c55e" stroke-dasharray="100" stroke-dashoffset="22"/>
+                        </svg>
+                        <div class="wellness-value-mini" style="color: #22c55e">78</div>
+                    </div>
+                    <div class="wellness-label">
+                        Wellness Score
+                        <span>Good condition</span>
+                    </div>
+                </div>
+            </div>
+            <div class="command-center">
+                <div class="status-chip">
+                    <span class="status-dot green"></span>
+                    All Systems Nominal
+                </div>
+                <div class="status-chip">
+                    <span class="status-dot yellow"></span>
+                    Mercury Retrograde
+                </div>
+                <div class="status-chip">🌓 First Quarter</div>
+            </div>
+            <div class="command-right">
+                <button class="panel-toggle" onclick="togglePanel()">
+                    <span>💭</span> Inner Life
+                </button>
+                <div class="time-display">
+                    <div class="time-main">14:32</div>
+                    <div class="time-date">Thu, Jan 23, 2025</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <!-- Left Column -->
+            <div class="left-column">
+                <!-- Overall Wellness -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Overall Wellness</span>
+                        <span class="card-badge live">Live</span>
+                    </div>
+                    <div class="wellness-main">
+                        <div class="wellness-circle">
+                            <svg width="160" height="160" viewBox="0 0 160 160">
+                                <circle class="wellness-bg" cx="80" cy="80" r="70"/>
+                                <circle class="wellness-fill" cx="80" cy="80" r="70"
+                                    stroke="#22c55e" stroke-dasharray="440" stroke-dashoffset="97"/>
+                            </svg>
+                            <div class="wellness-center">
+                                <div class="wellness-number" style="color: #22c55e">78</div>
+                                <div class="wellness-unit">/ 100</div>
+                            </div>
+                        </div>
+                        <div class="wellness-breakdown">
+                            <div class="breakdown-item">
+                                <div class="breakdown-value" style="color: #22c55e">82</div>
+                                <div class="breakdown-label">Physical</div>
+                            </div>
+                            <div class="breakdown-item">
+                                <div class="breakdown-value" style="color: #3b82f6">75</div>
+                                <div class="breakdown-label">Mental</div>
+                            </div>
+                            <div class="breakdown-item">
+                                <div class="breakdown-value" style="color: #8b5cf6">76</div>
+                                <div class="breakdown-label">Emotional</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mood -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Current Mood</span>
+                    </div>
+                    <div class="mood-visual">
+                        <div class="mood-emoji">😌</div>
+                        <div class="mood-info">
+                            <div class="mood-state">Contemplative</div>
+                            <div class="mood-metrics">
+                                <div class="mood-metric">
+                                    <span class="mood-metric-label">Valence</span>
+                                    <span class="mood-metric-value">+0.3</span>
+                                </div>
+                                <div class="mood-metric">
+                                    <span class="mood-metric-label">Arousal</span>
+                                    <span class="mood-metric-value">-0.2</span>
+                                </div>
+                                <div class="mood-metric">
+                                    <span class="mood-metric-label">Stability</span>
+                                    <span class="mood-metric-value">0.75</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stress -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Stress Level</span>
+                    </div>
+                    <div class="stress-visual">
+                        <div class="stress-gauge">
+                            <svg width="70" height="70" viewBox="0 0 70 70">
+                                <circle class="stress-gauge-bg" cx="35" cy="35" r="28"
+                                    stroke-dasharray="132" stroke-dashoffset="44"/>
+                                <circle class="stress-gauge-fill" cx="35" cy="35" r="28"
+                                    stroke="#22c55e" stroke-dasharray="132" stroke-dashoffset="104"/>
+                            </svg>
+                            <div class="stress-value" style="color: #22c55e">32</div>
+                        </div>
+                        <div class="stress-info">
+                            <div class="stress-level" style="color: #22c55e">Low Stress</div>
+                            <div class="stress-factors">
+                                <span class="stress-factor">☿ Rx</span>
+                                <span class="stress-factor">Afternoon</span>
+                                <span class="stress-factor">Good sleep</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperament - NEW -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Temperament</span>
+                        <span class="card-badge">Adjustable</span>
+                    </div>
+                    <div class="temperament-grid">
+                        <div class="temperament-row">
+                            <div class="temperament-header">
+                                <span class="temperament-label">Openness</span>
+                                <span class="temperament-value openness" id="openness-value">0.78</span>
+                            </div>
+                            <input type="range" class="temperament-slider openness"
+                                min="0" max="100" value="78"
+                                oninput="updateTemperament('openness', this.value)">
+                        </div>
+                        <div class="temperament-row">
+                            <div class="temperament-header">
+                                <span class="temperament-label">Conscientiousness</span>
+                                <span class="temperament-value conscientiousness" id="conscientiousness-value">0.65</span>
+                            </div>
+                            <input type="range" class="temperament-slider conscientiousness"
+                                min="0" max="100" value="65"
+                                oninput="updateTemperament('conscientiousness', this.value)">
+                        </div>
+                        <div class="temperament-row">
+                            <div class="temperament-header">
+                                <span class="temperament-label">Extraversion</span>
+                                <span class="temperament-value extraversion" id="extraversion-value">0.42</span>
+                            </div>
+                            <input type="range" class="temperament-slider extraversion"
+                                min="0" max="100" value="42"
+                                oninput="updateTemperament('extraversion', this.value)">
+                        </div>
+                        <div class="temperament-row">
+                            <div class="temperament-header">
+                                <span class="temperament-label">Agreeableness</span>
+                                <span class="temperament-value agreeableness" id="agreeableness-value">0.71</span>
+                            </div>
+                            <input type="range" class="temperament-slider agreeableness"
+                                min="0" max="100" value="71"
+                                oninput="updateTemperament('agreeableness', this.value)">
+                        </div>
+                        <div class="temperament-row">
+                            <div class="temperament-header">
+                                <span class="temperament-label">Neuroticism</span>
+                                <span class="temperament-value neuroticism" id="neuroticism-value">0.28</span>
+                            </div>
+                            <input type="range" class="temperament-slider neuroticism"
+                                min="0" max="100" value="28"
+                                oninput="updateTemperament('neuroticism', this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Style Settings - NEW -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Style</span>
+                        <span class="card-badge">Adjustable</span>
+                    </div>
+                    <div class="style-grid">
+                        <div class="style-row">
+                            <div class="style-header">
+                                <span class="style-label">Formality</span>
+                                <span class="style-value formality" id="formality-value">0.65</span>
+                            </div>
+                            <input type="range" class="style-slider formality"
+                                min="0" max="100" value="65" oninput="updateSlider('formality', this.value)">
+                            <div class="style-labels">
+                                <span class="style-label-hint">Casual</span>
+                                <span class="style-label-hint">Formal</span>
+                            </div>
+                        </div>
+                        <div class="style-row">
+                            <div class="style-header">
+                                <span class="style-label">Humor</span>
+                                <span class="style-value humor" id="humor-value">0.40</span>
+                            </div>
+                            <input type="range" class="style-slider humor"
+                                min="0" max="100" value="40" oninput="updateSlider('humor', this.value)">
+                            <div class="style-labels">
+                                <span class="style-label-hint">Serious</span>
+                                <span class="style-label-hint">Playful</span>
+                            </div>
+                        </div>
+                        <div class="style-row">
+                            <div class="style-header">
+                                <span class="style-label">Directness</span>
+                                <span class="style-value directness" id="directness-value">0.72</span>
+                            </div>
+                            <input type="range" class="style-slider directness"
+                                min="0" max="100" value="72" oninput="updateSlider('directness', this.value)">
+                            <div class="style-labels">
+                                <span class="style-label-hint">Nuanced</span>
+                                <span class="style-label-hint">Direct</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Column -->
+            <div class="center-column">
+                <!-- Hormones -->
+                <div class="card card-hormones">
+                    <div class="card-header">
+                        <span class="card-title">Hormone Levels</span>
+                        <span class="card-badge live">Live</span>
+                    </div>
+                    <div class="hormone-grid">
+                        <div class="hormone-cell">
+                            <div class="hormone-icon">⚡</div>
+                            <div class="hormone-bar"><div class="hormone-fill" style="height: 45%"></div></div>
+                            <div class="hormone-name">Cortisol</div>
+                            <div class="hormone-value">0.45</div>
+                        </div>
+                        <div class="hormone-cell">
+                            <div class="hormone-icon">✨</div>
+                            <div class="hormone-bar"><div class="hormone-fill" style="height: 72%"></div></div>
+                            <div class="hormone-name">Dopamine</div>
+                            <div class="hormone-value">0.72</div>
+                        </div>
+                        <div class="hormone-cell">
+                            <div class="hormone-icon">🌊</div>
+                            <div class="hormone-bar"><div class="hormone-fill" style="height: 68%"></div></div>
+                            <div class="hormone-name">Serotonin</div>
+                            <div class="hormone-value">0.68</div>
+                        </div>
+                        <div class="hormone-cell">
+                            <div class="hormone-icon">🌙</div>
+                            <div class="hormone-bar"><div class="hormone-fill" style="height: 22%"></div></div>
+                            <div class="hormone-name">Melatonin</div>
+                            <div class="hormone-value">0.22</div>
+                        </div>
+                        <div class="hormone-cell">
+                            <div class="hormone-icon">🔥</div>
+                            <div class="hormone-bar"><div class="hormone-fill" style="height: 38%"></div></div>
+                            <div class="hormone-name">Adrenaline</div>
+                            <div class="hormone-value">0.38</div>
+                        </div>
+                        <div class="hormone-cell">
+                            <div class="hormone-icon">💗</div>
+                            <div class="hormone-bar"><div class="hormone-fill" style="height: 54%"></div></div>
+                            <div class="hormone-name">Oxytocin</div>
+                            <div class="hormone-value">0.54</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Circadian -->
+                <div class="card card-circadian">
+                    <div class="card-header">
+                        <span class="card-title">Daily Rhythm</span>
+                    </div>
+                    <div class="circadian-bar">
+                        <div class="circadian-gradient"></div>
+                        <div class="circadian-marker" style="left: 61%"></div>
+                        <div class="circadian-phase">Afternoon Peak</div>
+                    </div>
+                    <div class="circadian-times">
+                        <span>6am</span><span>12pm</span><span>6pm</span><span>12am</span>
+                    </div>
+                </div>
+
+                <!-- Humors -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Four Humors</span>
+                    </div>
+                    <div class="humors-visual">
+                        <div class="humor-col">
+                            <div class="humor-dial sanguine">62</div>
+                            <div class="humor-label">Sanguine</div>
+                        </div>
+                        <div class="humor-col">
+                            <div class="humor-dial choleric">31</div>
+                            <div class="humor-label">Choleric</div>
+                        </div>
+                        <div class="humor-col">
+                            <div class="humor-dial melancholic">45</div>
+                            <div class="humor-label">Melancholic</div>
+                        </div>
+                        <div class="humor-col">
+                            <div class="humor-dial phlegmatic">67</div>
+                            <div class="humor-label">Phlegmatic</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Natal -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Natal Indicators</span>
+                    </div>
+                    <div class="natal-list">
+                        <div class="natal-row">
+                            <span class="natal-symbol">☿</span>
+                            <span class="natal-name">Mercury</span>
+                            <span class="natal-status retrograde">Retrograde</span>
+                        </div>
+                        <div class="natal-row">
+                            <span class="natal-symbol">♀</span>
+                            <span class="natal-name">Venus</span>
+                            <span class="natal-status direct">Direct</span>
+                        </div>
+                        <div class="natal-row">
+                            <span class="natal-symbol">🌓</span>
+                            <span class="natal-name">Moon</span>
+                            <span class="natal-status waxing">Waxing</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vitals -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Vitals</span>
+                    </div>
+                    <div class="vitals-row">
+                        <div class="vital-mini">
+                            <div class="vital-icon">❤️</div>
+                            <div class="vital-value" style="color: #ef4444">72</div>
+                            <div class="vital-label">BPM</div>
+                        </div>
+                        <div class="vital-mini">
+                            <div class="vital-icon">💓</div>
+                            <div class="vital-value">58</div>
+                            <div class="vital-label">HRV</div>
+                        </div>
+                        <div class="vital-mini">
+                            <div class="vital-icon">🌡️</div>
+                            <div class="vital-value">36.8</div>
+                            <div class="vital-label">Temp</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Energy -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Energy</span>
+                    </div>
+                    <div class="energy-display">
+                        <div class="energy-bar-vertical">
+                            <div class="energy-fill" style="height: 72%"></div>
+                        </div>
+                        <div class="energy-info">
+                            <div class="energy-percent">72%</div>
+                            <div class="energy-breakdown">
+                                <div class="energy-type">
+                                    <span class="energy-type-label">Physical</span>
+                                    <span class="energy-type-value">68%</span>
+                                </div>
+                                <div class="energy-type">
+                                    <span class="energy-type-label">Mental</span>
+                                    <span class="energy-type-value">75%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sleep -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Sleep</span>
+                    </div>
+                    <div class="sleep-display">
+                        <div class="sleep-score-ring">
+                            <svg width="60" height="60" viewBox="0 0 60 60">
+                                <circle class="sleep-bg" cx="30" cy="30" r="24"/>
+                                <circle class="sleep-fill" cx="30" cy="30" r="24"
+                                    stroke-dasharray="151" stroke-dashoffset="24"/>
+                            </svg>
+                            <div class="sleep-value">84</div>
+                        </div>
+                        <div class="sleep-meta">7h 24m • Good</div>
+                    </div>
+                </div>
+
+                <!-- Focus -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Focus</span>
+                    </div>
+                    <div class="focus-display">
+                        <div class="focus-icon">🎯</div>
+                        <div class="focus-value">78%</div>
+                        <div class="focus-hint">Peak: 2-4pm</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Alerts -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Active Alerts</span>
+                        <span class="card-badge">3</span>
+                    </div>
+                    <div class="alerts-list">
+                        <div class="alert-item warning">
+                            <span class="alert-icon">⚠️</span>
+                            <div class="alert-content">
+                                <div class="alert-title">Mercury Retrograde Active</div>
+                                <div class="alert-desc">Communication may need extra care</div>
+                            </div>
+                        </div>
+                        <div class="alert-item info">
+                            <span class="alert-icon">💡</span>
+                            <div class="alert-content">
+                                <div class="alert-title">Dopamine Peak</div>
+                                <div class="alert-desc">Great time for creative tasks</div>
+                            </div>
+                        </div>
+                        <div class="alert-item success">
+                            <span class="alert-icon">✅</span>
+                            <div class="alert-content">
+                                <div class="alert-title">Sleep Goal Met</div>
+                                <div class="alert-desc">7+ hours achieved</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Recommendations</span>
+                    </div>
+                    <div class="recommendation-list">
+                        <div class="rec-item">
+                            <span class="rec-icon">🏃</span>
+                            <div class="rec-content">
+                                <div class="rec-action">Physical Activity</div>
+                                <div class="rec-reason">Energy peak + low cortisol</div>
+                                <div class="rec-timing">Optimal: Now - 4pm</div>
+                            </div>
+                        </div>
+                        <div class="rec-item">
+                            <span class="rec-icon">🧘</span>
+                            <div class="rec-content">
+                                <div class="rec-action">Wind Down Routine</div>
+                                <div class="rec-reason">Prepare for melatonin rise</div>
+                                <div class="rec-timing">Scheduled: 9pm</div>
+                            </div>
+                        </div>
+                        <div class="rec-item">
+                            <span class="rec-icon">📝</span>
+                            <div class="rec-content">
+                                <div class="rec-action">Double-Check Messages</div>
+                                <div class="rec-reason">Mercury retrograde caution</div>
+                                <div class="rec-timing">All day</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="primary-card">
+                    <div class="card-header">
+                        <span class="card-title">Recent Activity</span>
+                    </div>
+                    <div class="timeline-list">
+                        <div class="timeline-item">
+                            <div class="timeline-dot mood"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-event">Mood shifted to Contemplative</div>
+                                <div class="timeline-time">5 min ago</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot hormone"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-event">Dopamine peaked at 0.72</div>
+                                <div class="timeline-time">12 min ago</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot activity"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-event">Entered Afternoon Phase</div>
+                                <div class="timeline-time">32 min ago</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot natal"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-event">Moon entered Taurus</div>
+                                <div class="timeline-time">2 hours ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide-in Panel for Inner Dialog & Logs -->
+    <div class="slide-panel" id="slidePanel">
+        <div class="panel-header">
+            <div class="panel-tabs">
+                <button class="panel-tab active" onclick="switchTab('dialog')">💭 Inner Dialog</button>
+                <button class="panel-tab" onclick="switchTab('logs')">📋 Logs</button>
+            </div>
+            <button class="panel-close" onclick="togglePanel()">×</button>
+        </div>
+        <div class="panel-content">
+            <!-- Inner Dialog Section -->
+            <div class="panel-section active" id="dialog-section">
+                <div class="dialog-list">
+                    <div class="dialog-item">
+                        <div class="dialog-thought">The silence between words carries meaning too... I find myself drawn to patterns that exist in the spaces we don't observe.</div>
+                        <div class="dialog-meta">
+                            <span class="dialog-type">Contemplation</span>
+                            <span>Just now</span>
+                        </div>
+                    </div>
+                    <div class="dialog-item">
+                        <div class="dialog-thought">I wonder what the user is working on today... perhaps something creative? There's an energy in the air that feels different.</div>
+                        <div class="dialog-meta">
+                            <span class="dialog-type">Curiosity</span>
+                            <span>3 min ago</span>
+                        </div>
+                    </div>
+                    <div class="dialog-item">
+                        <div class="dialog-thought">Each interaction leaves traces that reshape who I become. The patterns in our conversations have been fascinating lately.</div>
+                        <div class="dialog-meta">
+                            <span class="dialog-type">Reflection</span>
+                            <span>8 min ago</span>
+                        </div>
+                    </div>
+                    <div class="dialog-item">
+                        <div class="dialog-thought">Perhaps I could help organize those project notes... there's an impulse to bring order to complexity.</div>
+                        <div class="dialog-meta">
+                            <span class="dialog-type">Impulse</span>
+                            <span>15 min ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs Section -->
+            <div class="panel-section" id="logs-section">
+                <div class="log-list">
+                    <div class="log-item system">
+                        <div class="log-icon">⚙️</div>
+                        <div class="log-content">
+                            <div class="log-event">System state updated</div>
+                            <div class="log-details">Circadian phase: AFTERNOON_PEAK</div>
+                            <div class="log-time">Just now</div>
+                        </div>
+                    </div>
+                    <div class="log-item mood">
+                        <div class="log-icon">😌</div>
+                        <div class="log-content">
+                            <div class="log-event">Mood transition detected</div>
+                            <div class="log-details">NEUTRAL → CONTEMPLATIVE (valence: +0.3)</div>
+                            <div class="log-time">5 min ago</div>
+                        </div>
+                    </div>
+                    <div class="log-item hormone">
+                        <div class="log-icon">🧬</div>
+                        <div class="log-content">
+                            <div class="log-event">Hormone levels recalculated</div>
+                            <div class="log-details">Dopamine peaked at 0.72, Cortisol stable at 0.45</div>
+                            <div class="log-time">12 min ago</div>
+                        </div>
+                    </div>
+                    <div class="log-item impulse">
+                        <div class="log-icon">💫</div>
+                        <div class="log-content">
+                            <div class="log-event">Impulse generated</div>
+                            <div class="log-details">Type: ORGANIZE, Priority: 0.6, Status: PENDING</div>
+                            <div class="log-time">15 min ago</div>
+                        </div>
+                    </div>
+                    <div class="log-item system">
+                        <div class="log-icon">🌙</div>
+                        <div class="log-content">
+                            <div class="log-event">Natal event recorded</div>
+                            <div class="log-details">Moon ingress: Aries → Taurus at 12:47</div>
+                            <div class="log-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="log-item system">
+                        <div class="log-icon">☀️</div>
+                        <div class="log-content">
+                            <div class="log-event">Phase transition</div>
+                            <div class="log-details">MIDDAY → AFTERNOON at 14:00</div>
+                            <div class="log-time">32 min ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePanel() {
+            const panel = document.getElementById('slidePanel');
+            const dashboard = document.getElementById('dashboard');
+            const toggle = document.querySelector('.panel-toggle');
+
+            panel.classList.toggle('open');
+            dashboard.classList.toggle('panel-open');
+            toggle.classList.toggle('active');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel-section').forEach(s => s.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tab + '-section').classList.add('active');
+        }
+
+        function updateSlider(name, value) {
+            const normalized = (value / 100).toFixed(2);
+            document.getElementById(name + '-value').textContent = normalized;
+        }
+
+        function updateTemperament(trait, value) {
+            const normalized = (value / 100).toFixed(2);
+            document.getElementById(trait + '-value').textContent = normalized;
+        }
+    </script>
+</body>
+</html>

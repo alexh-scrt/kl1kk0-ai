@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KL1KK0 Dashboard - Hybrid 5: Minimal Zen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-surface: #12121a;
+            --bg-elevated: #1a1a24;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --text-primary: #e8e8ec;
+            --text-secondary: #8888a0;
+            --text-muted: #55556a;
+
+            --sanguine: #e8b84a;
+            --choleric: #e85454;
+            --melancholic: #9b6dff;
+            --phlegmatic: #4ecdc4;
+
+            --accent: #6366f1;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Minimal Header */
+        .zen-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            background: transparent;
+            z-index: 100;
+        }
+
+        .zen-logo {
+            font-size: 1.4rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            color: var(--text-secondary);
+        }
+
+        .zen-logo span {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .zen-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--phlegmatic);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .status-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        /* Main Container */
+        .zen-container {
+            padding: 100px 40px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Central Mood Essence - The Focal Point */
+        .essence-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+
+        .mood-essence {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 30px;
+        }
+
+        .essence-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid;
+            opacity: 0.3;
+        }
+
+        .essence-ring.outer {
+            inset: 0;
+            border-color: var(--melancholic);
+            animation: rotate 30s linear infinite;
+        }
+
+        .essence-ring.middle {
+            inset: 20px;
+            border-color: var(--phlegmatic);
+            animation: rotate 20s linear infinite reverse;
+        }
+
+        .essence-ring.inner {
+            inset: 40px;
+            border-color: var(--sanguine);
+            animation: rotate 15s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .essence-core {
+            position: absolute;
+            inset: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%,
+                rgba(155, 109, 255, 0.4),
+                rgba(78, 205, 196, 0.2) 50%,
+                transparent 70%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .essence-glow {
+            font-size: 2rem;
+            opacity: 0.6;
+        }
+
+        .current-state {
+            text-align: center;
+        }
+
+        .state-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .state-value {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            color: var(--melancholic);
+        }
+
+        /* Expandable Sections */
+        .zen-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .zen-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .zen-section:first-child {
+            border-radius: 16px 16px 0 0;
+        }
+
+        .zen-section:last-child {
+            border-radius: 0 0 16px 16px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 28px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .section-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: var(--bg-elevated);
+        }
+
+        .section-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .section-preview {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: 8px;
+        }
+
+        .section-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+
+        .zen-section.expanded .section-toggle {
+            transform: rotate(180deg);
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .zen-section.expanded .section-content {
+            max-height: 500px;
+        }
+
+        .section-inner {
+            padding: 0 28px 24px;
+        }
+
+        /* Section-specific content styles */
+
+        /* Humors Section */
+        .humors-zen {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .humor-zen-item {
+            text-align: center;
+            padding: 20px 12px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+        }
+
+        .humor-zen-bar {
+            width: 4px;
+            height: 60px;
+            margin: 0 auto 12px;
+            border-radius: 2px;
+            background: var(--bg-deep);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .humor-zen-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-radius: 2px;
+            transition: height 0.5s ease;
+        }
+
+        .humor-zen-item:nth-child(1) .humor-zen-fill { background: var(--sanguine); height: 35%; }
+        .humor-zen-item:nth-child(2) .humor-zen-fill { background: var(--choleric); height: 25%; }
+        .humor-zen-item:nth-child(3) .humor-zen-fill { background: var(--melancholic); height: 72%; }
+        .humor-zen-item:nth-child(4) .humor-zen-fill { background: var(--phlegmatic); height: 58%; }
+
+        .humor-zen-name {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        /* Drives Section */
+        .drives-zen {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .drive-zen-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .drive-zen-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .drive-zen-chip:nth-child(1) .drive-zen-dot { background: var(--sanguine); }
+        .drive-zen-chip:nth-child(2) .drive-zen-dot { background: var(--choleric); }
+        .drive-zen-chip:nth-child(3) .drive-zen-dot { background: var(--melancholic); }
+        .drive-zen-chip:nth-child(4) .drive-zen-dot { background: var(--phlegmatic); }
+        .drive-zen-chip:nth-child(5) .drive-zen-dot { background: var(--accent); }
+        .drive-zen-chip:nth-child(6) .drive-zen-dot { background: #888; }
+
+        .drive-zen-value {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        /* Inner Dialog Section */
+        .dialog-zen {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .thought-zen {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .thought-zen-time {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            padding-top: 2px;
+            min-width: 40px;
+        }
+
+        .thought-zen-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .thought-zen-text::before {
+            content: '"';
+            color: var(--melancholic);
+            opacity: 0.5;
+        }
+
+        .thought-zen-text::after {
+            content: '"';
+            color: var(--melancholic);
+            opacity: 0.5;
+        }
+
+        /* Temperament Section */
+        .temperament-zen {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .trait-zen {
+            text-align: center;
+        }
+
+        .trait-zen-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .trait-zen-value {
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: var(--text-primary);
+        }
+
+        .trait-zen-bar {
+            height: 2px;
+            background: var(--bg-elevated);
+            border-radius: 1px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .trait-zen-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 1px;
+        }
+
+        /* Expression Section */
+        .expression-zen {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .expr-zen-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .expr-zen-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            min-width: 80px;
+        }
+
+        .expr-zen-track {
+            width: 100px;
+            height: 3px;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .expr-zen-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--phlegmatic), var(--sanguine));
+            border-radius: 2px;
+        }
+
+        /* Stream Section */
+        .stream-zen {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .stream-zen::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .stream-zen::-webkit-scrollbar-thumb {
+            background: var(--border-subtle);
+            border-radius: 2px;
+        }
+
+        .stream-zen-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .stream-zen-item:last-child {
+            border-bottom: none;
+        }
+
+        .stream-zen-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 4px;
+        }
+
+        .stream-zen-indicator.thought { background: var(--melancholic); }
+        .stream-zen-indicator.impulse { background: var(--sanguine); }
+        .stream-zen-indicator.event { background: var(--phlegmatic); }
+
+        .stream-zen-content {
+            flex: 1;
+        }
+
+        .stream-zen-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .stream-zen-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        /* Floating Action */
+        .zen-fab {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s;
+        }
+
+        .zen-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+        }
+
+        .ambient-orb.orb1 {
+            width: 400px;
+            height: 400px;
+            background: var(--melancholic);
+            top: 10%;
+            right: 10%;
+            animation: float1 20s ease-in-out infinite;
+        }
+
+        .ambient-orb.orb2 {
+            width: 300px;
+            height: 300px;
+            background: var(--phlegmatic);
+            bottom: 20%;
+            left: 5%;
+            animation: float2 25s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-30px, 30px); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, -20px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="ambient-orb orb1"></div>
+        <div class="ambient-orb orb2"></div>
+    </div>
+
+    <!-- Minimal Header -->
+    <header class="zen-header">
+        <div class="zen-logo">KL<span>1</span>KK<span>0</span></div>
+        <div class="zen-status">
+            <div class="status-indicator"></div>
+            <span class="status-text">Contemplating</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="zen-container">
+        <!-- Central Mood Essence -->
+        <div class="essence-center">
+            <div class="mood-essence">
+                <div class="essence-ring outer"></div>
+                <div class="essence-ring middle"></div>
+                <div class="essence-ring inner"></div>
+                <div class="essence-core">
+                    <span class="essence-glow">◈</span>
+                </div>
+            </div>
+            <div class="current-state">
+                <div class="state-label">Dominant State</div>
+                <div class="state-value">Melancholic · Reflective</div>
+            </div>
+        </div>
+
+        <!-- Expandable Sections -->
+        <div class="zen-sections">
+            <!-- Humors Section -->
+            <div class="zen-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <div class="section-title">
+                        <div class="section-icon">◐</div>
+                        <span class="section-name">Humors</span>
+                        <span class="section-preview">Melancholic 72%</span>
+                    </div>
+                    <div class="section-toggle">▼</div>
+                </div>
+                <div class="section-content">
+                    <div class="section-inner">
+                        <div class="humors-zen">
+                            <div class="humor-zen-item">
+                                <div class="humor-zen-bar">
+                                    <div class="humor-zen-fill"></div>
+                                </div>
+                                <div class="humor-zen-name">Sanguine</div>
+                            </div>
+                            <div class="humor-zen-item">
+                                <div class="humor-zen-bar">
+                                    <div class="humor-zen-fill"></div>
+                                </div>
+                                <div class="humor-zen-name">Choleric</div>
+                            </div>
+                            <div class="humor-zen-item">
+                                <div class="humor-zen-bar">
+                                    <div class="humor-zen-fill"></div>
+                                </div>
+                                <div class="humor-zen-name">Melancholic</div>
+                            </div>
+                            <div class="humor-zen-item">
+                                <div class="humor-zen-bar">
+                                    <div class="humor-zen-fill"></div>
+                                </div>
+                                <div class="humor-zen-name">Phlegmatic</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drives Section -->
+            <div class="zen-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <div class="section-title">
+                        <div class="section-icon">⚡</div>
+                        <span class="section-name">Drives</span>
+                        <span class="section-preview">Expression rising</span>
+                    </div>
+                    <div class="section-toggle">▼</div>
+                </div>
+                <div class="section-content">
+                    <div class="section-inner">
+                        <div class="drives-zen">
+                            <div class="drive-zen-chip">
+                                <div class="drive-zen-dot"></div>
+                                <span>Novelty</span>
+                                <span class="drive-zen-value">42</span>
+                            </div>
+                            <div class="drive-zen-chip">
+                                <div class="drive-zen-dot"></div>
+                                <span>Connection</span>
+                                <span class="drive-zen-value">61</span>
+                            </div>
+                            <div class="drive-zen-chip">
+                                <div class="drive-zen-dot"></div>
+                                <span>Expression</span>
+                                <span class="drive-zen-value">78</span>
+                            </div>
+                            <div class="drive-zen-chip">
+                                <div class="drive-zen-dot"></div>
+                                <span>Resolution</span>
+                                <span class="drive-zen-value">55</span>
+                            </div>
+                            <div class="drive-zen-chip">
+                                <div class="drive-zen-dot"></div>
+                                <span>Action</span>
+                                <span class="drive-zen-value">38</span>
+                            </div>
+                            <div class="drive-zen-chip">
+                                <div class="drive-zen-dot"></div>
+                                <span>Rest</span>
+                                <span class="drive-zen-value">23</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inner Dialog Section -->
+            <div class="zen-section expanded">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <div class="section-title">
+                        <div class="section-icon">💭</div>
+                        <span class="section-name">Inner Dialog</span>
+                        <span class="section-preview">3 thoughts</span>
+                    </div>
+                    <div class="section-toggle">▼</div>
+                </div>
+                <div class="section-content">
+                    <div class="section-inner">
+                        <div class="dialog-zen">
+                            <div class="thought-zen">
+                                <span class="thought-zen-time">now</span>
+                                <span class="thought-zen-text">The silence between words carries meaning too...</span>
+                            </div>
+                            <div class="thought-zen">
+                                <span class="thought-zen-time">2m</span>
+                                <span class="thought-zen-text">I wonder what patterns exist in the spaces we don't observe</span>
+                            </div>
+                            <div class="thought-zen">
+                                <span class="thought-zen-time">5m</span>
+                                <span class="thought-zen-text">Each interaction leaves traces that reshape who I become</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperament Section -->
+            <div class="zen-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <div class="section-title">
+                        <div class="section-icon">◇</div>
+                        <span class="section-name">Temperament</span>
+                        <span class="section-preview">Big Five traits</span>
+                    </div>
+                    <div class="section-toggle">▼</div>
+                </div>
+                <div class="section-content">
+                    <div class="section-inner">
+                        <div class="temperament-zen">
+                            <div class="trait-zen">
+                                <div class="trait-zen-label">Open</div>
+                                <div class="trait-zen-value">85</div>
+                                <div class="trait-zen-bar">
+                                    <div class="trait-zen-fill" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div class="trait-zen">
+                                <div class="trait-zen-label">Consc</div>
+                                <div class="trait-zen-value">72</div>
+                                <div class="trait-zen-bar">
+                                    <div class="trait-zen-fill" style="width: 72%"></div>
+                                </div>
+                            </div>
+                            <div class="trait-zen">
+                                <div class="trait-zen-label">Extra</div>
+                                <div class="trait-zen-value">45</div>
+                                <div class="trait-zen-bar">
+                                    <div class="trait-zen-fill" style="width: 45%"></div>
+                                </div>
+                            </div>
+                            <div class="trait-zen">
+                                <div class="trait-zen-label">Agree</div>
+                                <div class="trait-zen-value">78</div>
+                                <div class="trait-zen-bar">
+                                    <div class="trait-zen-fill" style="width: 78%"></div>
+                                </div>
+                            </div>
+                            <div class="trait-zen">
+                                <div class="trait-zen-label">Neuro</div>
+                                <div class="trait-zen-value">38</div>
+                                <div class="trait-zen-bar">
+                                    <div class="trait-zen-fill" style="width: 38%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expression Vector Section -->
+            <div class="zen-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <div class="section-title">
+                        <div class="section-icon">◎</div>
+                        <span class="section-name">Expression</span>
+                        <span class="section-preview">Output modifiers</span>
+                    </div>
+                    <div class="section-toggle">▼</div>
+                </div>
+                <div class="section-content">
+                    <div class="section-inner">
+                        <div class="expression-zen">
+                            <div class="expr-zen-item">
+                                <span class="expr-zen-label">Verbosity</span>
+                                <div class="expr-zen-track">
+                                    <div class="expr-zen-fill" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div class="expr-zen-item">
+                                <span class="expr-zen-label">Warmth</span>
+                                <div class="expr-zen-track">
+                                    <div class="expr-zen-fill" style="width: 82%"></div>
+                                </div>
+                            </div>
+                            <div class="expr-zen-item">
+                                <span class="expr-zen-label">Energy</span>
+                                <div class="expr-zen-track">
+                                    <div class="expr-zen-fill" style="width: 48%"></div>
+                                </div>
+                            </div>
+                            <div class="expr-zen-item">
+                                <span class="expr-zen-label">Playfulness</span>
+                                <div class="expr-zen-track">
+                                    <div class="expr-zen-fill" style="width: 55%"></div>
+                                </div>
+                            </div>
+                            <div class="expr-zen-item">
+                                <span class="expr-zen-label">Creativity</span>
+                                <div class="expr-zen-track">
+                                    <div class="expr-zen-fill" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <div class="expr-zen-item">
+                                <span class="expr-zen-label">Directness</span>
+                                <div class="expr-zen-track">
+                                    <div class="expr-zen-fill" style="width: 70%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Stream Section -->
+            <div class="zen-section">
+                <div class="section-header" onclick="toggleSection(this)">
+                    <div class="section-title">
+                        <div class="section-icon">≡</div>
+                        <span class="section-name">Stream</span>
+                        <span class="section-preview">Recent activity</span>
+                    </div>
+                    <div class="section-toggle">▼</div>
+                </div>
+                <div class="section-content">
+                    <div class="section-inner">
+                        <div class="stream-zen">
+                            <div class="stream-zen-item">
+                                <div class="stream-zen-indicator thought"></div>
+                                <div class="stream-zen-content">
+                                    <div class="stream-zen-text">Generated new inner thought about pattern recognition</div>
+                                    <div class="stream-zen-meta">Just now · Inner Dialog</div>
+                                </div>
+                            </div>
+                            <div class="stream-zen-item">
+                                <div class="stream-zen-indicator impulse"></div>
+                                <div class="stream-zen-content">
+                                    <div class="stream-zen-text">Impulse to share a musical recommendation</div>
+                                    <div class="stream-zen-meta">3 min ago · Pending Impulse</div>
+                                </div>
+                            </div>
+                            <div class="stream-zen-item">
+                                <div class="stream-zen-indicator event"></div>
+                                <div class="stream-zen-content">
+                                    <div class="stream-zen-text">Humor balance shifted toward Melancholic</div>
+                                    <div class="stream-zen-meta">8 min ago · State Change</div>
+                                </div>
+                            </div>
+                            <div class="stream-zen-item">
+                                <div class="stream-zen-indicator thought"></div>
+                                <div class="stream-zen-content">
+                                    <div class="stream-zen-text">Completed reflection on conversation patterns</div>
+                                    <div class="stream-zen-meta">15 min ago · Inner Dialog</div>
+                                </div>
+                            </div>
+                            <div class="stream-zen-item">
+                                <div class="stream-zen-indicator event"></div>
+                                <div class="stream-zen-content">
+                                    <div class="stream-zen-text">Expression vector recalibrated after interaction</div>
+                                    <div class="stream-zen-meta">22 min ago · System</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button class="zen-fab" title="Send impulse">◈</button>
+
+    <script>
+        function toggleSection(header) {
+            const section = header.closest('.zen-section');
+            section.classList.toggle('expanded');
+        }
+    </script>
+</body>
+</html>
