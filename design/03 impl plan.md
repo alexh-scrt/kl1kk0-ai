@@ -2,7 +2,7 @@
 
 ## Document Information
 - **Version**: 1.0
-- **Date**: December 2024
+- **Date**: December 2025
 - **Status**: Ready for Implementation
 
 ---
@@ -26,9 +26,10 @@
 | Config        | PyYAML             | -       | Configuration files            |
 
 ### 1.2 Project Structure
-
+project root is kl1kk0-ai
+source code should reside in kl1kk0-ai/src
 ```
-klikko/
+src/
 ├── homunculus/
 │   ├── __init__.py
 │   ├── core.py                      # Main Homunculus class
@@ -190,6 +191,10 @@ klikko/
 │       ├── test_state_endpoints.py
 │       ├── test_config_endpoints.py
 │       └── test_websocket.py
+
+
+
+kl1kk0-ai/
 │
 ├── scripts/
 │   ├── run_dashboard.py             # Dashboard launcher
@@ -200,7 +205,7 @@ klikko/
 │   ├── 01-HIGH-LEVEL-SUMMARY.md
 │   ├── 02-HIGH-LEVEL-DESIGN.md
 │   └── 03-IMPLEMENTATION-PLAN.md
-│
+├── main.py
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── pyproject.toml
@@ -275,7 +280,7 @@ klikko/
 │                                                                             │
 │  Phase 8: Integration & Testing (Week 9)                                    │
 │  ════════════════════════════════════════                                   │
-│  • End-to-end integration                                                   │
+│  • main.py and End-to-end integration                                       │
 │  • Comprehensive testing                                                    │
 │  • Performance tuning                                                       │
 │  • Documentation                                                            │
@@ -300,17 +305,17 @@ Steps:
 2. Initialize git repository
 3. Create pyproject.toml with project metadata
 4. Create requirements.txt:
-   - pydantic>=2.0
-   - pyyaml>=6.0
-   - structlog>=23.0
-   - python-dateutil>=2.8
+   - pydantic
+   - pyyaml
+   - structlog
+   - python-dateutil
 5. Create requirements-dev.txt:
-   - pytest>=7.0
-   - pytest-asyncio>=0.21
-   - pytest-cov>=4.0
-   - black>=23.0
-   - ruff>=0.1
-   - mypy>=1.0
+   - pytest
+   - pytest-asyncio
+   - pytest-cov
+   - black
+   - ruff
+   - mypy
 6. Create .gitignore
 7. Create README.md with project overview
 

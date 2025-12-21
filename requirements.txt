@@ -1,0 +1,24 @@
+# KL1KK0-AI Core Dependencies
+
+# Data validation and serialization
+pydantic>=2.0
+
+# Configuration
+pyyaml>=6.0
+
+# Logging
+structlog>=23.0
+
+# Date/time handling
+python-dateutil>=2.8
+
+# Web framework
+fastapi>=0.100
+uvicorn>=0.23
+websockets>=11.0
+
+# Templating
+jinja2>=3.1
+
+# Async file I/O
+aiofiles>=23.0
